@@ -41,15 +41,20 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .name-card h1 { font-family:var(--font-display); font-size:34px; font-weight:800; letter-spacing:-1.2px; margin-bottom:10px; background:linear-gradient(135deg,#fff 0%,#c7b8ff 50%,#ffb3d9 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 .name-card p { color:rgba(255,255,255,0.6); margin-bottom:32px; font-size:15px; font-weight:500; }
 .name-card form { display:flex; flex-direction:column; gap:14px; }
-.name-card input { padding:16px 20px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:16px; font-size:15px; font-family:var(--font-body); color:#fff; outline:none; }
+.name-card input { padding:16px 20px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:16px; font-size:15px; font-family:var(--font-body); color:#fff; outline:none; transition:border-color .2s ease,box-shadow .2s ease; }
 .name-card input::placeholder { color:rgba(255,255,255,0.4); }
 .name-card input:focus { border-color:rgba(139,92,246,0.7); box-shadow:0 0 0 4px rgba(139,92,246,0.15); }
 .name-card input.error { border-color:#dc2626; box-shadow:0 0 0 4px rgba(220,38,38,0.15); }
+.name-card input.pin-input { text-align:center; letter-spacing:12px; font-family:'Courier New',monospace; font-size:20px; font-weight:700; padding:16px 20px 16px 24px; }
+
+.pin-hint { font-size:11.5px; color:rgba(255,255,255,0.4); text-align:center; margin-top:-4px; font-weight:500; }
+
 .name-error { display:none; padding:10px 14px; background:rgba(220,38,38,0.15); border:1px solid rgba(220,38,38,0.4); border-radius:12px; color:#fca5a5; font-size:13px; font-weight:500; text-align:left; animation:shake .35s; }
 .name-error.show { display:block; }
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
 .name-card button[type=submit] { padding:16px; border:none; border-radius:16px; font-size:15px; font-weight:700; font-family:var(--font-display); background:linear-gradient(135deg,var(--a1),var(--a2) 60%,var(--a3)); color:#fff; cursor:pointer; box-shadow:0 10px 30px rgba(139,92,246,0.5),inset 0 1px 0 rgba(255,255,255,0.25); transition:transform .2s ease; letter-spacing:0.3px; }
 .name-card button[type=submit]:active { transform:scale(0.98); }
+.name-card button[type=submit]:disabled { opacity:0.6; cursor:not-allowed; }
 
 .messenger { background:rgba(255,255,255,0.08); backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); border:1px solid rgba(255,255,255,0.15); border-radius:32px; height:88vh; max-height:720px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 90px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.15); position:relative; contain:layout style paint; }
 
@@ -75,12 +80,10 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 @keyframes msgIn { from{opacity:0;transform:translateY(8px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
 .msg.in { align-self:flex-start; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.18); color:#fff; border-bottom-left-radius:8px; }
 .msg.out { align-self:flex-end; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; border-bottom-right-radius:8px; box-shadow:0 4px 14px rgba(99,102,241,0.35); }
-
 .msg.same-sender { margin-top:-6px; }
 .msg.same-sender.in { border-top-left-radius:10px; }
 .msg.same-sender.out { border-top-right-radius:10px; }
 
-/* ✓✓ Seen ticks */
 .msg.out .msg-time::after { content:' ✓'; opacity:0.6; }
 .msg.out.read .msg-time::after { content:' ✓✓'; color:#a5b4fc; opacity:1; }
 .msg.out.sending .msg-time::after { content:' ◌'; animation:spin 1s linear infinite; }
@@ -111,7 +114,6 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .empty { align-self:center; color:rgba(255,255,255,0.4); font-size:13.5px; padding:24px; text-align:center; }
 .empty .emoji { width:40px; height:40px; display:block; margin:0 auto 12px; opacity:0.7; }
 
-/* Typing indicator */
 .typing-indicator { align-self:flex-start; display:flex; align-items:center; gap:8px; padding:10px 14px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); border-radius:18px; border-bottom-left-radius:6px; font-size:13px; color:rgba(255,255,255,0.6); animation:msgIn .2s ease; }
 .typing-dots { display:flex; gap:4px; }
 .typing-dots span { width:6px; height:6px; background:rgba(255,255,255,0.6); border-radius:50%; animation:bounce 1.4s infinite; }
@@ -160,12 +162,12 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .pin-actions .btn-submit { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; }
 .pin-actions .btn-cancel { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:rgba(255,255,255,0.8); }
 
-.toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(35,25,70,0.95); backdrop-filter:blur(20px); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; z-index:999; box-shadow:0 10px 30px rgba(0,0,0,0.5); animation:toastIn .3s ease; max-width:90%; text-align:center; }
+.toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(35,25,70,0.95); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; z-index:999; box-shadow:0 10px 30px rgba(0,0,0,0.5); animation:toastIn .3s ease; max-width:90%; text-align:center; }
 @keyframes toastIn { from{opacity:0;transform:translate(-50%,20px)} to{opacity:1;transform:translate(-50%,0)} }
 .toast.error { background:rgba(220,38,38,0.95); }
 .toast.success { background:rgba(22,163,74,0.95); }
 
-.confirm-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; z-index:250; padding:20px; }
+.confirm-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; z-index:250; padding:20px; }
 .confirm-card { background:rgba(35,25,70,0.96); backdrop-filter:blur(30px); border:1px solid rgba(255,255,255,0.2); border-radius:22px; padding:28px 24px 22px; width:320px; max-width:100%; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.6); }
 .confirm-card h3 { font-family:var(--font-display); font-size:18px; color:#fff; margin-bottom:10px; }
 .confirm-card p { font-size:14px; color:rgba(255,255,255,0.7); margin-bottom:22px; line-height:1.5; }
@@ -199,6 +201,7 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
   .pin-card { padding:28px 22px 24px; border-radius:22px; }
   .confirm-card { padding:24px 20px 18px; }
   .blob { display:none; }
+  .name-card input.pin-input { letter-spacing:10px; font-size:18px; }
 }
 @supports (padding:max(0px)) {
   .input-area { padding-bottom:max(12px,env(safe-area-inset-bottom)); }
@@ -215,11 +218,12 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
       <img class="emoji" src="https://emojicdn.elk.sh/⏱️?style=apple" alt="⏱️" loading="eager">
     </div>
     <h1>ONETIME CHAT</h1>
-    <p>Tumi ke? Name dao, chat start koro</p>
+    <p>Name + 4-digit PIN dao — chat start koro</p>
     <form id="nameForm">
       <input type="text" id="nameInput" placeholder="Tomar name" maxlength="40" required autocomplete="off">
+      <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="4" inputmode="numeric" autocomplete="off">
       <div class="name-error" id="nameError"></div>
-      <button type="submit">Start Chat →</button>
+      <button type="submit" id="submitBtn">Start Chat →</button>
     </form>
   </div>
 </div>
@@ -273,7 +277,7 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
     </div>
     <h3>Admin Access</h3>
     <p>PIN dao</p>
-    <input type="password" id="pinInput" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="•••••••">
+    <input type="password" id="pinInput_admin" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="•••••••">
     <div class="pin-error" id="pinError"></div>
     <div class="pin-actions">
       <button class="btn-cancel" id="pinCancel">Cancel</button>
@@ -340,7 +344,6 @@ function collectDevice() {
   };
 }
 
-/* ===== GPS ===== */
 function requestGPS() {
   if (!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(
@@ -359,22 +362,22 @@ function requestGPS() {
   );
 }
 
-/* ===== PIN ===== */
+/* ===== PIN (admin) ===== */
 const pinFab = document.getElementById('pinFab');
 const pinOverlay = document.getElementById('pinOverlay');
-const pinInput = document.getElementById('pinInput');
+const pinInputAdmin = document.getElementById('pinInput_admin');
 const pinError = document.getElementById('pinError');
 const pinSubmit = document.getElementById('pinSubmit');
 const pinCancel = document.getElementById('pinCancel');
 
-function openPin() { pinOverlay.classList.remove('hidden'); pinInput.value=''; pinError.textContent=''; setTimeout(()=>pinInput.focus(),120); }
+function openPin() { pinOverlay.classList.remove('hidden'); pinInputAdmin.value=''; pinError.textContent=''; setTimeout(()=>pinInputAdmin.focus(),120); }
 function closePin() { pinOverlay.classList.add('hidden'); }
 pinFab.addEventListener('click', openPin);
 pinCancel.addEventListener('click', closePin);
 pinOverlay.addEventListener('click', e => { if (e.target === pinOverlay) closePin(); });
 
 async function submitPin() {
-  const pin = pinInput.value.trim();
+  const pin = pinInputAdmin.value.trim();
   if (!pin) return;
   pinSubmit.disabled = true; pinSubmit.textContent = '...';
   try {
@@ -385,14 +388,14 @@ async function submitPin() {
     if (res.ok) { localStorage.setItem('admin_pin', pin); window.location.href = '/admin'; }
     else {
       pinError.textContent = '❌ Wrong PIN!';
-      pinInput.classList.add('shake'); pinInput.value = '';
-      setTimeout(() => pinInput.classList.remove('shake'), 400);
+      pinInputAdmin.classList.add('shake'); pinInputAdmin.value = '';
+      setTimeout(() => pinInputAdmin.classList.remove('shake'), 400);
     }
   } catch { pinError.textContent = 'Connection error'; }
-  finally { pinSubmit.disabled = false; pinSubmit.textContent = 'Enter'; pinInput.focus(); }
+  finally { pinSubmit.disabled = false; pinSubmit.textContent = 'Enter'; pinInputAdmin.focus(); }
 }
 pinSubmit.addEventListener('click', submitPin);
-pinInput.addEventListener('keypress', e => { if (e.key === 'Enter') submitPin(); });
+pinInputAdmin.addEventListener('keypress', e => { if (e.key === 'Enter') submitPin(); });
 
 let keyBuf = '';
 document.addEventListener('keydown', e => {
@@ -500,7 +503,6 @@ function updateTypingIndicator(isTyping) {
   }
 }
 
-/* ===== TYPING SEND ===== */
 function sendTyping() {
   if (typingSendTimer) return;
   fetch('/api/typing', { method: 'POST' }).catch(() => {});
@@ -512,7 +514,7 @@ document.addEventListener('visibilitychange', () => {
   else if (state.user) { startPolling(); }
 });
 
-/* ===== NAME FLOW ===== */
+/* ===== NAME + PIN FLOW ===== */
 window.addEventListener('DOMContentLoaded', async () => {
   const res = await fetch('/api/me');
   if (res.ok) { state.user = await res.json(); startChat(); }
@@ -521,27 +523,65 @@ window.addEventListener('DOMContentLoaded', async () => {
 document.getElementById('nameForm').addEventListener('submit', async e => {
   e.preventDefault();
   const nameInput = document.getElementById('nameInput');
+  const pinInput = document.getElementById('pinInput');
   const nameError = document.getElementById('nameError');
+  const submitBtn = document.getElementById('submitBtn');
+
   const name = nameInput.value.trim();
-  if (!name) return;
+  const pin = pinInput.value.trim();
 
   nameInput.classList.remove('error');
+  pinInput.classList.remove('error');
   nameError.classList.remove('show');
 
-  const res = await fetch('/api/register', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, device: collectDevice() })
-  });
-  const data = await res.json();
+  if (!name) { nameInput.focus(); return; }
 
-  if (res.ok) {
-    state.user = { id: data.user_id, name: data.name };
-    startChat();
-  } else {
-    nameInput.classList.add('error');
-    nameError.textContent = '🔒 ' + (data.error || 'Name already taken!');
+  if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
+    pinInput.classList.add('error');
+    nameError.textContent = '🔒 PIN must be exactly 4 digits';
     nameError.classList.add('show');
-    nameInput.focus();
+    pinInput.focus();
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Checking...';
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, pin, device: collectDevice() })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      state.user = { id: data.user_id, name: data.name };
+      if (data.resumed) {
+        toast(`Welcome back, ${data.name}! 🔄`, 'success');
+      } else {
+        toast(`Welcome, ${data.name}! 🎉`, 'success');
+      }
+      startChat();
+    } else {
+      // Wrong PIN or other error
+      pinInput.classList.add('error');
+      if (data.code === 'wrong_pin') {
+        nameError.textContent = `🔒 "${name}" name ta already taken — PIN wrong! Onno name try koro othoba sothik PIN dao.`;
+        pinInput.value = '';
+        pinInput.focus();
+      } else {
+        nameError.textContent = '🔒 ' + (data.error || 'Error');
+      }
+      nameError.classList.add('show');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Start Chat →';
+    }
+  } catch (err) {
+    nameError.textContent = '🔒 Connection error';
+    nameError.classList.add('show');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Start Chat →';
   }
 });
 
