@@ -11,16 +11,18 @@ MONGO_URI = os.environ.get(
 )
 DB_NAME = os.environ.get('DB_NAME', 'onetime_chat')
 ADMIN_PIN = os.environ.get('ADMIN_PIN', '5201314')
-EDIT_WINDOW = 60 * 60  # 60 minutes
+EDIT_WINDOW = 60 * 60
 
 client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
 db = client[DB_NAME]
 users = db['users']
 messages = db['messages']
+typing_col = db['typing']
 
 users.create_index('name')
 messages.create_index([('user_id', 1), ('created_at', 1)])
 messages.create_index([('user_id', 1), ('edited_at', 1)])
+messages.create_index([('user_id', 1), ('read_at', 1)])
 
 
 # ==========================================
@@ -43,7 +45,8 @@ def msg_dict(m):
         'expires_at': m.get('expires_at'),
         'reply_to': m.get('reply_to'),
         'edited': m.get('edited', False),
-        'edited_at': m.get('edited_at')
+        'edited_at': m.get('edited_at'),
+        'read_at': m.get('read_at')
     }
 
 
@@ -53,11 +56,8 @@ def build_reply_to(reply_id):
     try:
         parent = messages.find_one({'_id': ObjectId(reply_id)})
         if parent:
-            return {
-                'id': str(parent['_id']),
-                'text': parent['text'][:120],
-                'sender': parent['sender']
-            }
+            return {'id': str(parent['_id']), 'text': parent['text'][:120],
+                    'sender': parent['sender']}
     except Exception:
         pass
     return None
@@ -78,14 +78,12 @@ def parse_ua(ua):
     elif 'firefox' in ua_l: browser = 'Firefox'
     elif 'safari' in ua_l: browser = 'Safari'
     elif 'opera' in ua_l or 'opr' in ua_l: browser = 'Opera'
-
     os_name = 'Unknown'
     if 'windows' in ua_l: os_name = 'Windows'
     elif 'mac os' in ua_l or 'macintosh' in ua_l: os_name = 'macOS'
     elif 'iphone' in ua_l or 'ipad' in ua_l: os_name = 'iOS'
     elif 'android' in ua_l: os_name = 'Android'
     elif 'linux' in ua_l: os_name = 'Linux'
-
     return {'browser': browser, 'os': os_name}
 
 
@@ -93,19 +91,15 @@ def geo_lookup(ip):
     if not ip or ip.startswith(('127.', '192.168.', '10.', '172.', '::1', 'localhost')):
         return {'country': 'Local', 'city': 'Local Network', 'region': '', 'isp': ''}
     try:
-        req = urllib.request.Request(
-            f'https://ipapi.co/{ip}/json/',
-            headers={'User-Agent': 'onetime-chat/1.0'}
-        )
+        req = urllib.request.Request(f'https://ipapi.co/{ip}/json/',
+                                     headers={'User-Agent': 'onetime-chat/1.0'})
         with urllib.request.urlopen(req, timeout=3) as r:
             data = json.loads(r.read().decode())
             if 'error' not in data:
-                return {
-                    'country': data.get('country_name', ''),
-                    'region': data.get('region', ''),
-                    'city': data.get('city', ''),
-                    'isp': data.get('org', '')
-                }
+                return {'country': data.get('country_name', ''),
+                        'region': data.get('region', ''),
+                        'city': data.get('city', ''),
+                        'isp': data.get('org', '')}
     except Exception:
         pass
     return {}
@@ -114,16 +108,31 @@ def geo_lookup(ip):
 def touch_user(uid):
     try:
         u = users.find_one({'_id': ObjectId(uid)}, {'last_seen': 1})
-        if not u:
-            return
-        if time.time() - u.get('last_seen', 0) > 30:
+        if u and time.time() - u.get('last_seen', 0) > 30:
             users.update_one({'_id': ObjectId(uid)}, {'$set': {'last_seen': time.time()}})
     except Exception:
         pass
 
 
+def mark_read(uid, reader):
+    """Mark messages as read. reader = 'user' or 'admin'.
+    When reader='user', mark admin's messages read (user saw them)."""
+    try:
+        sender = 'admin' if reader == 'user' else 'user'
+        messages.update_many(
+            {'user_id': uid, 'sender': sender, 'read_at': None},
+            {'$set': {'read_at': time.time()}}
+        )
+    except Exception:
+        pass
+
+
+def is_typing(key):
+    doc = typing_col.find_one({'_id': key})
+    return bool(doc and doc.get('typing_until', 0) > time.time())
+
+
 def long_poll_query(uid, since_ts, wait):
-    """Wait up to `wait` seconds for new messages or edits after `since_ts`."""
     deadline = time.time() + wait
     while time.time() < deadline:
         now_ts = time.time()
@@ -131,11 +140,10 @@ def long_poll_query(uid, since_ts, wait):
             'user_id': uid,
             '$or': [
                 {'created_at': {'$gt': since_ts}},
-                {'edited_at': {'$gte': since_ts}}
+                {'edited_at': {'$gte': since_ts}},
+                {'read_at': {'$gte': since_ts}}
             ],
-            '$and': [
-                {'$or': [{'expires_at': None}, {'expires_at': {'$gt': now_ts}}]}
-            ]
+            '$and': [{'$or': [{'expires_at': None}, {'expires_at': {'$gt': now_ts}}]}]
         }).sort('created_at', 1).limit(50))
         if rows:
             return rows
@@ -179,7 +187,7 @@ def admin_logout():
 
 
 # ==========================================
-#   USER API
+#   USER REGISTER (unique name)
 # ==========================================
 @app.route('/api/register', methods=['POST'])
 def register():
@@ -188,15 +196,12 @@ def register():
     if not name:
         return jsonify({'error': 'Name required'}), 400
 
-    # ✅ NAME UNIQUENESS — case-insensitive
     existing = users.find_one({
         'name': {'$regex': f'^{re.escape(name)}$', '$options': 'i'}
     })
     if existing:
-        return jsonify({
-            'error': f'"{name}" name already taken! Onno name try koro.',
-            'code': 'name_taken'
-        }), 409
+        return jsonify({'error': f'"{name}" name already taken! Onno name try koro.',
+                        'code': 'name_taken'}), 409
 
     ip = get_client_ip()
     device = data.get('device', {}) or {}
@@ -204,9 +209,7 @@ def register():
     geo = geo_lookup(ip)
 
     doc = {
-        'name': name,
-        'created_at': time.time(),
-        'last_seen': time.time(),
+        'name': name, 'created_at': time.time(), 'last_seen': time.time(),
         'ip': ip,
         'device': {
             'ua': device.get('ua', ''),
@@ -215,10 +218,10 @@ def register():
             'screen': device.get('screen', ''),
             'timezone': device.get('timezone', ''),
             'type': device.get('type', 'Unknown'),
-            'browser': ua_info['browser'],
-            'os': ua_info['os']
+            'browser': ua_info['browser'], 'os': ua_info['os']
         },
-        'geo': geo
+        'geo': geo,
+        'gps': None  # filled later via /api/update-location
     }
 
     result = users.insert_one(doc)
@@ -245,6 +248,65 @@ def me():
     return jsonify({'id': str(u['_id']), 'name': u['name']})
 
 
+# ==========================================
+#   GPS LOCATION UPDATE
+# ==========================================
+@app.route('/api/update-location', methods=['POST'])
+def update_location():
+    uid = request.cookies.get('uid')
+    if not uid:
+        return jsonify({'error': 'no user'}), 401
+    data = request.get_json(silent=True) or {}
+    lat = data.get('lat')
+    lng = data.get('lng')
+    if lat is None or lng is None:
+        return jsonify({'error': 'lat/lng required'}), 400
+    try:
+        users.update_one(
+            {'_id': ObjectId(uid)},
+            {'$set': {'gps': {'lat': float(lat), 'lng': float(lng), 'at': time.time()}}}
+        )
+    except Exception:
+        return jsonify({'error': 'invalid'}), 400
+    return jsonify({'ok': True})
+
+
+# ==========================================
+#   TYPING
+# ==========================================
+@app.route('/api/typing', methods=['POST'])
+def user_typing():
+    uid = request.cookies.get('uid')
+    if not uid:
+        return jsonify({'error': 'no user'}), 401
+    typing_col.update_one(
+        {'_id': 'admin'},
+        {'$set': {'typing_until': time.time() + 4}},
+        upsert=True
+    )
+    return jsonify({'ok': True})
+
+
+@app.route('/api/admin/typing/<uid>', methods=['POST'])
+def admin_typing(uid):
+    if not admin_ok():
+        return jsonify({'error': 'unauthorized'}), 401
+    typing_col.update_one(
+        {'_id': f'user_{uid}'},
+        {'$set': {'typing_until': time.time() + 4}},
+        upsert=True
+    )
+    return jsonify({'ok': True})
+
+
+@app.route('/api/typing-status/<key>')
+def typing_status(key):
+    return jsonify({'typing': is_typing(key)})
+
+
+# ==========================================
+#   USER MESSAGES (long-poll)
+# ==========================================
 @app.route('/api/messages', methods=['GET', 'POST'])
 def user_messages():
     uid = request.cookies.get('uid')
@@ -269,15 +331,16 @@ def user_messages():
             'is_onetime': onetime, 'created_at': now,
             'expires_at': (now + 10) if onetime else None,
             'reply_to': build_reply_to(reply_id),
-            'edited': False, 'edited_at': None
+            'edited': False, 'edited_at': None,
+            'read_at': None
         }
         result = messages.insert_one(doc)
         doc['_id'] = result.inserted_id
         return jsonify({'message': msg_dict(doc)})
 
     touch_user(uid)
+    mark_read(uid, 'user')  # user read admin's messages
 
-    # === LONG-POLLING ===
     since = request.args.get('since', '')
     wait = min(int(request.args.get('wait', '0') or 0), 8)
 
@@ -289,7 +352,6 @@ def user_messages():
         rows = long_poll_query(uid, since_ts, wait)
         return jsonify({'messages': [msg_dict(m) for m in rows]})
 
-    # Full fetch
     now = time.time()
     query = {'user_id': uid,
              '$or': [{'expires_at': None}, {'expires_at': {'$gt': now}}]}
@@ -298,12 +360,13 @@ def user_messages():
 
 
 # ==========================================
-#   ✏️ EDIT MESSAGE
+#   ✏️ EDIT — FIXED! (both admin + user paths)
 # ==========================================
 @app.route('/api/messages/<mid>', methods=['PATCH'])
 def edit_message(mid):
     uid = request.cookies.get('uid')
     is_admin = admin_ok()
+
     if not uid and not is_admin:
         return jsonify({'error': 'unauthorized'}), 401
 
@@ -320,14 +383,21 @@ def edit_message(mid):
         return jsonify({'error': 'not found'}), 404
 
     now = time.time()
-    if is_admin:
-        if m['sender'] != 'admin':
-            return jsonify({'error': 'cannot edit'}), 403
-    else:
-        if m['sender'] != 'user' or m['user_id'] != uid:
-            return jsonify({'error': 'cannot edit'}), 403
-        if now - m['created_at'] > EDIT_WINDOW:
-            return jsonify({'error': 'too old to edit'}), 403
+    can_edit = False
+
+    # Path 1: Admin editing admin's message (unlimited time)
+    if is_admin and m['sender'] == 'admin':
+        can_edit = True
+
+    # Path 2: User editing their own message (within window)
+    if uid and uid == m['user_id'] and m['sender'] == 'user':
+        if now - m['created_at'] <= EDIT_WINDOW:
+            can_edit = True
+        else:
+            return jsonify({'error': 'too old to edit (60 min limit)'}), 403
+
+    if not can_edit:
+        return jsonify({'error': 'cannot edit this message'}), 403
 
     messages.update_one(
         {'_id': ObjectId(mid)},
@@ -337,7 +407,7 @@ def edit_message(mid):
 
 
 # ==========================================
-#   🗑️ DELETE MESSAGE (user own)
+#   DELETE MESSAGE (user own)
 # ==========================================
 @app.route('/api/messages/<mid>', methods=['DELETE'])
 def user_delete_message(mid):
@@ -357,7 +427,7 @@ def user_delete_message(mid):
 
 
 # ==========================================
-#   ADMIN API
+#   ADMIN USERS (with GPS + typing status)
 # ==========================================
 @app.route('/api/admin/users')
 def admin_users():
@@ -375,23 +445,26 @@ def admin_users():
         if last_admin:
             unread = messages.count_documents({
                 'user_id': uid, 'sender': 'user',
-                'created_at': {'$gt': last_admin['created_at']}
+                'created_at': {'$gt': last_admin['created_at']},
+                'read_at': None
             })
         else:
-            unread = messages.count_documents({'user_id': uid, 'sender': 'user'})
+            unread = messages.count_documents({
+                'user_id': uid, 'sender': 'user', 'read_at': None
+            })
 
         last_seen = u.get('last_seen', 0)
         out.append({
-            'id': uid,
-            'name': u['name'],
-            'created_at': u['created_at'],
+            'id': uid, 'name': u['name'], 'created_at': u['created_at'],
             'unread': unread,
             'last_msg': last_msg['text'] if last_msg else None,
             'online': (now - last_seen) < 60,
             'last_seen': last_seen,
             'ip': u.get('ip', ''),
             'device': u.get('device', {}),
-            'geo': u.get('geo', {})
+            'geo': u.get('geo', {}),
+            'gps': u.get('gps'),
+            'typing': is_typing(f'user_{uid}')
         })
     return jsonify(out)
 
@@ -414,13 +487,15 @@ def admin_messages(uid):
             'is_onetime': onetime, 'created_at': now,
             'expires_at': (now + 10) if onetime else None,
             'reply_to': build_reply_to(reply_id),
-            'edited': False, 'edited_at': None
+            'edited': False, 'edited_at': None,
+            'read_at': None
         }
         result = messages.insert_one(doc)
         doc['_id'] = result.inserted_id
         return jsonify({'message': msg_dict(doc)})
 
-    # === LONG-POLLING ===
+    mark_read(uid, 'admin')  # admin read user's messages
+
     since = request.args.get('since', '')
     wait = min(int(request.args.get('wait', '0') or 0), 8)
 
@@ -432,7 +507,6 @@ def admin_messages(uid):
         rows = long_poll_query(uid, since_ts, wait)
         return jsonify({'messages': [msg_dict(m) for m in rows]})
 
-    # Full fetch
     now = time.time()
     query = {'user_id': uid,
              '$or': [{'expires_at': None}, {'expires_at': {'$gt': now}}]}
@@ -440,6 +514,9 @@ def admin_messages(uid):
     return jsonify({'messages': [msg_dict(m) for m in rows]})
 
 
+# ==========================================
+#   ADMIN DELETE
+# ==========================================
 @app.route('/api/admin/messages/<mid>', methods=['DELETE'])
 def admin_delete_message(mid):
     if not admin_ok():
