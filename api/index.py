@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify
 from pymongo import MongoClient
 from bson import ObjectId
+from werkzeug.security import generate_password_hash, check_password_hash
 import os, time, json, urllib.request, re
 
 app = Flask(__name__)
@@ -36,17 +37,11 @@ def admin_ok():
 
 def msg_dict(m):
     return {
-        'id': str(m['_id']),
-        'user_id': m['user_id'],
-        'sender': m['sender'],
-        'text': m['text'],
-        'is_onetime': m.get('is_onetime', 0),
-        'created_at': m['created_at'],
-        'expires_at': m.get('expires_at'),
-        'reply_to': m.get('reply_to'),
-        'edited': m.get('edited', False),
-        'edited_at': m.get('edited_at'),
-        'read_at': m.get('read_at')
+        'id': str(m['_id']), 'user_id': m['user_id'], 'sender': m['sender'],
+        'text': m['text'], 'is_onetime': m.get('is_onetime', 0),
+        'created_at': m['created_at'], 'expires_at': m.get('expires_at'),
+        'reply_to': m.get('reply_to'), 'edited': m.get('edited', False),
+        'edited_at': m.get('edited_at'), 'read_at': m.get('read_at')
     }
 
 
@@ -115,8 +110,6 @@ def touch_user(uid):
 
 
 def mark_read(uid, reader):
-    """Mark messages as read. reader = 'user' or 'admin'.
-    When reader='user', mark admin's messages read (user saw them)."""
     try:
         sender = 'admin' if reader == 'user' else 'user'
         messages.update_many(
@@ -187,47 +180,87 @@ def admin_logout():
 
 
 # ==========================================
-#   USER REGISTER (unique name)
+#   🔐 REGISTER / LOGIN — Name + 4-digit PIN
 # ==========================================
 @app.route('/api/register', methods=['POST'])
 def register():
     data = request.get_json(silent=True) or {}
     name = (data.get('name') or '').strip()
+    pin = (data.get('pin') or '').strip()
+
     if not name:
         return jsonify({'error': 'Name required'}), 400
 
+    # PIN validation
+    if not pin or len(pin) != 4 or not pin.isdigit():
+        return jsonify({'error': 'PIN must be exactly 4 digits'}), 400
+
+    # Look for existing user (case-insensitive)
     existing = users.find_one({
         'name': {'$regex': f'^{re.escape(name)}$', '$options': 'i'}
     })
+
+    resumed = False
+
     if existing:
-        return jsonify({'error': f'"{name}" name already taken! Onno name try koro.',
-                        'code': 'name_taken'}), 409
+        stored_hash = existing.get('pin_hash')
 
-    ip = get_client_ip()
-    device = data.get('device', {}) or {}
-    ua_info = parse_ua(device.get('ua', '') or request.headers.get('User-Agent', ''))
-    geo = geo_lookup(ip)
+        if not stored_hash:
+            # 🎁 Old user (before PIN system) — claim with new PIN
+            users.update_one(
+                {'_id': existing['_id']},
+                {'$set': {
+                    'pin_hash': generate_password_hash(pin),
+                    'name': name,  # preserve current casing
+                    'last_seen': time.time()
+                }}
+            )
+            uid = str(existing['_id'])
+            resumed = True
+        else:
+            # 🔐 Existing user with PIN — verify
+            if check_password_hash(stored_hash, pin):
+                users.update_one(
+                    {'_id': existing['_id']},
+                    {'$set': {'last_seen': time.time()}}
+                )
+                uid = str(existing['_id'])
+                resumed = True
+            else:
+                return jsonify({
+                    'error': f'"{name}" name already taken. PIN wrong!',
+                    'code': 'wrong_pin'
+                }), 401
+    else:
+        # 🆕 New user — create
+        ip = get_client_ip()
+        device = data.get('device', {}) or {}
+        ua_info = parse_ua(device.get('ua', '') or request.headers.get('User-Agent', ''))
+        geo = geo_lookup(ip)
 
-    doc = {
-        'name': name, 'created_at': time.time(), 'last_seen': time.time(),
-        'ip': ip,
-        'device': {
-            'ua': device.get('ua', ''),
-            'platform': device.get('platform', ''),
-            'language': device.get('language', ''),
-            'screen': device.get('screen', ''),
-            'timezone': device.get('timezone', ''),
-            'type': device.get('type', 'Unknown'),
-            'browser': ua_info['browser'], 'os': ua_info['os']
-        },
-        'geo': geo,
-        'gps': None  # filled later via /api/update-location
-    }
+        doc = {
+            'name': name,
+            'pin_hash': generate_password_hash(pin),
+            'created_at': time.time(),
+            'last_seen': time.time(),
+            'ip': ip,
+            'device': {
+                'ua': device.get('ua', ''),
+                'platform': device.get('platform', ''),
+                'language': device.get('language', ''),
+                'screen': device.get('screen', ''),
+                'timezone': device.get('timezone', ''),
+                'type': device.get('type', 'Unknown'),
+                'browser': ua_info['browser'], 'os': ua_info['os']
+            },
+            'geo': geo,
+            'gps': None
+        }
+        result = users.insert_one(doc)
+        uid = str(result.inserted_id)
+        resumed = False
 
-    result = users.insert_one(doc)
-    uid = str(result.inserted_id)
-    resp = jsonify({'user_id': uid, 'name': name})
-
+    resp = jsonify({'user_id': uid, 'name': name, 'resumed': resumed})
     is_https = request.is_secure
     resp.set_cookie('uid', uid, max_age=60*60*24*30,
                     samesite='None' if is_https else 'Lax', secure=is_https)
@@ -249,7 +282,7 @@ def me():
 
 
 # ==========================================
-#   GPS LOCATION UPDATE
+#   GPS
 # ==========================================
 @app.route('/api/update-location', methods=['POST'])
 def update_location():
@@ -281,8 +314,7 @@ def user_typing():
         return jsonify({'error': 'no user'}), 401
     typing_col.update_one(
         {'_id': 'admin'},
-        {'$set': {'typing_until': time.time() + 4}},
-        upsert=True
+        {'$set': {'typing_until': time.time() + 4}}, upsert=True
     )
     return jsonify({'ok': True})
 
@@ -293,8 +325,7 @@ def admin_typing(uid):
         return jsonify({'error': 'unauthorized'}), 401
     typing_col.update_one(
         {'_id': f'user_{uid}'},
-        {'$set': {'typing_until': time.time() + 4}},
-        upsert=True
+        {'$set': {'typing_until': time.time() + 4}}, upsert=True
     )
     return jsonify({'ok': True})
 
@@ -305,7 +336,7 @@ def typing_status(key):
 
 
 # ==========================================
-#   USER MESSAGES (long-poll)
+#   USER MESSAGES
 # ==========================================
 @app.route('/api/messages', methods=['GET', 'POST'])
 def user_messages():
@@ -331,15 +362,14 @@ def user_messages():
             'is_onetime': onetime, 'created_at': now,
             'expires_at': (now + 10) if onetime else None,
             'reply_to': build_reply_to(reply_id),
-            'edited': False, 'edited_at': None,
-            'read_at': None
+            'edited': False, 'edited_at': None, 'read_at': None
         }
         result = messages.insert_one(doc)
         doc['_id'] = result.inserted_id
         return jsonify({'message': msg_dict(doc)})
 
     touch_user(uid)
-    mark_read(uid, 'user')  # user read admin's messages
+    mark_read(uid, 'user')
 
     since = request.args.get('since', '')
     wait = min(int(request.args.get('wait', '0') or 0), 8)
@@ -360,13 +390,12 @@ def user_messages():
 
 
 # ==========================================
-#   ✏️ EDIT — FIXED! (both admin + user paths)
+#   EDIT (admin + user paths)
 # ==========================================
 @app.route('/api/messages/<mid>', methods=['PATCH'])
 def edit_message(mid):
     uid = request.cookies.get('uid')
     is_admin = admin_ok()
-
     if not uid and not is_admin:
         return jsonify({'error': 'unauthorized'}), 401
 
@@ -385,11 +414,9 @@ def edit_message(mid):
     now = time.time()
     can_edit = False
 
-    # Path 1: Admin editing admin's message (unlimited time)
     if is_admin and m['sender'] == 'admin':
         can_edit = True
 
-    # Path 2: User editing their own message (within window)
     if uid and uid == m['user_id'] and m['sender'] == 'user':
         if now - m['created_at'] <= EDIT_WINDOW:
             can_edit = True
@@ -407,7 +434,7 @@ def edit_message(mid):
 
 
 # ==========================================
-#   DELETE MESSAGE (user own)
+#   DELETE (user own)
 # ==========================================
 @app.route('/api/messages/<mid>', methods=['DELETE'])
 def user_delete_message(mid):
@@ -427,7 +454,7 @@ def user_delete_message(mid):
 
 
 # ==========================================
-#   ADMIN USERS (with GPS + typing status)
+#   ADMIN USERS
 # ==========================================
 @app.route('/api/admin/users')
 def admin_users():
@@ -460,11 +487,10 @@ def admin_users():
             'last_msg': last_msg['text'] if last_msg else None,
             'online': (now - last_seen) < 60,
             'last_seen': last_seen,
-            'ip': u.get('ip', ''),
-            'device': u.get('device', {}),
-            'geo': u.get('geo', {}),
-            'gps': u.get('gps'),
-            'typing': is_typing(f'user_{uid}')
+            'ip': u.get('ip', ''), 'device': u.get('device', {}),
+            'geo': u.get('geo', {}), 'gps': u.get('gps'),
+            'typing': is_typing(f'user_{uid}'),
+            'has_pin': bool(u.get('pin_hash'))
         })
     return jsonify(out)
 
@@ -487,14 +513,13 @@ def admin_messages(uid):
             'is_onetime': onetime, 'created_at': now,
             'expires_at': (now + 10) if onetime else None,
             'reply_to': build_reply_to(reply_id),
-            'edited': False, 'edited_at': None,
-            'read_at': None
+            'edited': False, 'edited_at': None, 'read_at': None
         }
         result = messages.insert_one(doc)
         doc['_id'] = result.inserted_id
         return jsonify({'message': msg_dict(doc)})
 
-    mark_read(uid, 'admin')  # admin read user's messages
+    mark_read(uid, 'admin')
 
     since = request.args.get('since', '')
     wait = min(int(request.args.get('wait', '0') or 0), 8)
@@ -547,4 +572,21 @@ def admin_delete_user(uid):
     except Exception:
         return jsonify({'error': 'invalid'}), 400
     messages.delete_many({'user_id': uid})
+    return jsonify({'ok': True})
+
+
+# ==========================================
+#   ADMIN RESET USER PIN
+# ==========================================
+@app.route('/api/admin/users/<uid>/reset-pin', methods=['POST'])
+def admin_reset_pin(uid):
+    if not admin_ok():
+        return jsonify({'error': 'unauthorized'}), 401
+    try:
+        users.update_one(
+            {'_id': ObjectId(uid)},
+            {'$unset': {'pin_hash': ''}}
+        )
+    except Exception:
+        return jsonify({'error': 'invalid'}), 400
     return jsonify({'ok': True})
