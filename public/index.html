@@ -34,16 +34,14 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .screen { width:100%; max-width:600px; position:relative; z-index:1; }
 .emoji { display:inline-block; width:1.1em; height:1.1em; vertical-align:-0.2em; object-fit:contain; content-visibility:auto; }
 
-/* ===== NAME CARD ===== */
 .name-card { background:rgba(255,255,255,0.08); backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); border:1px solid rgba(255,255,255,0.15); border-radius:32px; padding:56px 40px; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.15); position:relative; overflow:hidden; }
 .name-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent); }
 .logo-wrap { display:inline-flex; align-items:center; justify-content:center; width:84px; height:84px; border-radius:24px; background:linear-gradient(135deg,rgba(99,102,241,0.25),rgba(168,85,247,0.25)); border:1px solid rgba(255,255,255,0.2); margin-bottom:20px; box-shadow:0 10px 40px rgba(99,102,241,0.4); cursor:pointer; user-select:none; transition:transform .3s ease; }
-@media (hover:hover) { .logo-wrap:hover { transform:scale(1.05) rotate(-5deg); } }
 .logo-wrap .emoji { width:44px; height:44px; }
 .name-card h1 { font-family:var(--font-display); font-size:34px; font-weight:800; letter-spacing:-1.2px; margin-bottom:10px; background:linear-gradient(135deg,#fff 0%,#c7b8ff 50%,#ffb3d9 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 .name-card p { color:rgba(255,255,255,0.6); margin-bottom:32px; font-size:15px; font-weight:500; }
 .name-card form { display:flex; flex-direction:column; gap:14px; }
-.name-card input { padding:16px 20px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:16px; font-size:15px; font-family:var(--font-body); color:#fff; outline:none; transition:border-color .2s ease,box-shadow .2s ease; }
+.name-card input { padding:16px 20px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:16px; font-size:15px; font-family:var(--font-body); color:#fff; outline:none; }
 .name-card input::placeholder { color:rgba(255,255,255,0.4); }
 .name-card input:focus { border-color:rgba(139,92,246,0.7); box-shadow:0 0 0 4px rgba(139,92,246,0.15); }
 .name-card input.error { border-color:#dc2626; box-shadow:0 0 0 4px rgba(220,38,38,0.15); }
@@ -53,7 +51,6 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .name-card button[type=submit] { padding:16px; border:none; border-radius:16px; font-size:15px; font-weight:700; font-family:var(--font-display); background:linear-gradient(135deg,var(--a1),var(--a2) 60%,var(--a3)); color:#fff; cursor:pointer; box-shadow:0 10px 30px rgba(139,92,246,0.5),inset 0 1px 0 rgba(255,255,255,0.25); transition:transform .2s ease; letter-spacing:0.3px; }
 .name-card button[type=submit]:active { transform:scale(0.98); }
 
-/* ===== MESSENGER ===== */
 .messenger { background:rgba(255,255,255,0.08); backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); border:1px solid rgba(255,255,255,0.15); border-radius:32px; height:88vh; max-height:720px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 90px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.15); position:relative; contain:layout style paint; }
 
 .chat-header { padding:20px 26px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); flex-shrink:0; }
@@ -68,7 +65,6 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .mode-toggle .emoji { width:20px; height:20px; }
 .mode-toggle.active { background:rgba(220,38,38,0.28); border-color:rgba(220,38,38,0.5); box-shadow:0 0 0 3px rgba(220,38,38,0.15); }
 
-/* ===== MESSAGES ===== */
 .messages { flex:1; overflow-y:auto; padding:26px 26px 20px; display:flex; flex-direction:column; gap:12px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; contain:layout style paint; }
 .messages::-webkit-scrollbar { width:6px; }
 .messages::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:10px; }
@@ -80,15 +76,14 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .msg.in { align-self:flex-start; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.18); color:#fff; border-bottom-left-radius:8px; }
 .msg.out { align-self:flex-end; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; border-bottom-right-radius:8px; box-shadow:0 4px 14px rgba(99,102,241,0.35); }
 
-/* ✨ Message grouping */
 .msg.same-sender { margin-top:-6px; }
 .msg.same-sender.in { border-top-left-radius:10px; }
 .msg.same-sender.out { border-top-right-radius:10px; }
 
-/* ✨ Delivery status */
-.msg.out.sending { opacity:0.65; }
+/* ✓✓ Seen ticks */
+.msg.out .msg-time::after { content:' ✓'; opacity:0.6; }
+.msg.out.read .msg-time::after { content:' ✓✓'; color:#a5b4fc; opacity:1; }
 .msg.out.sending .msg-time::after { content:' ◌'; animation:spin 1s linear infinite; }
-.msg.out:not(.sending) .msg-time::after { content:' ✓'; opacity:0.7; }
 .msg.out.failed .msg-time::after { content:' ✕'; color:#fca5a5; opacity:1; }
 @keyframes spin { to { transform:rotate(360deg); } }
 
@@ -116,6 +111,14 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .empty { align-self:center; color:rgba(255,255,255,0.4); font-size:13.5px; padding:24px; text-align:center; }
 .empty .emoji { width:40px; height:40px; display:block; margin:0 auto 12px; opacity:0.7; }
 
+/* Typing indicator */
+.typing-indicator { align-self:flex-start; display:flex; align-items:center; gap:8px; padding:10px 14px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); border-radius:18px; border-bottom-left-radius:6px; font-size:13px; color:rgba(255,255,255,0.6); animation:msgIn .2s ease; }
+.typing-dots { display:flex; gap:4px; }
+.typing-dots span { width:6px; height:6px; background:rgba(255,255,255,0.6); border-radius:50%; animation:bounce 1.4s infinite; }
+.typing-dots span:nth-child(2) { animation-delay:0.2s; }
+.typing-dots span:nth-child(3) { animation-delay:0.4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-5px);opacity:1} }
+
 .action-menu { position:fixed; background:rgba(35,25,70,0.96); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.15); border-radius:14px; padding:4px; z-index:200; box-shadow:0 10px 30px rgba(0,0,0,0.5); min-width:150px; animation:menuIn .15s ease; }
 @keyframes menuIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
 .action-menu button { display:flex; align-items:center; gap:10px; width:100%; padding:11px 14px; text-align:left; background:transparent; border:none; color:#fff; font-size:14px; cursor:pointer; border-radius:9px; font-family:var(--font-body); }
@@ -132,43 +135,38 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .reply-bar-close { width:30px; height:30px; border-radius:8px; border:none; background:rgba(255,255,255,0.1); color:#fff; cursor:pointer; font-size:14px; flex-shrink:0; }
 
 .input-area { padding:18px 22px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); flex-shrink:0; }
-.input-area input { flex:1; padding:15px 20px; border-radius:26px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.08); font-size:14.5px; font-family:var(--font-body); color:#fff; outline:none; transition:border-color .2s ease,box-shadow .2s ease; min-width:0; }
+.input-area input { flex:1; padding:15px 20px; border-radius:26px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.08); font-size:14.5px; font-family:var(--font-body); color:#fff; outline:none; min-width:0; }
 .input-area input::placeholder { color:rgba(255,255,255,0.35); }
 .input-area input:focus { border-color:rgba(139,92,246,0.6); box-shadow:0 0 0 4px rgba(139,92,246,0.12); }
-.send-btn { width:50px; height:50px; border-radius:50%; border:none; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; cursor:pointer; display:grid; place-items:center; box-shadow:0 6px 20px rgba(99,102,241,0.55),inset 0 1px 0 rgba(255,255,255,0.3); transition:transform .15s ease; flex-shrink:0; }
+.send-btn { width:50px; height:50px; border-radius:50%; border:none; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; cursor:pointer; display:grid; place-items:center; box-shadow:0 6px 20px rgba(99,102,241,0.55),inset 0 1px 0 rgba(255,255,255,0.3); flex-shrink:0; }
 .send-btn:active { transform:scale(0.92); }
 .send-btn .emoji { width:22px; height:22px; filter:brightness(0) invert(1); }
 
-.pin-fab { position:fixed; bottom:28px; right:28px; width:54px; height:54px; border-radius:50%; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.12); cursor:pointer; display:grid; place-items:center; box-shadow:0 10px 40px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.2); transition:transform .2s ease,opacity .2s ease; z-index:50; opacity:0.7; }
+.pin-fab { position:fixed; bottom:28px; right:28px; width:54px; height:54px; border-radius:50%; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.12); cursor:pointer; display:grid; place-items:center; box-shadow:0 10px 40px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.2); z-index:50; opacity:0.7; }
 .pin-fab .emoji { width:24px; height:24px; }
-.pin-fab:active { transform:scale(0.92); opacity:1; }
 
-.pin-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.7); display:flex; align-items:center; justify-content:center; z-index:100; animation:fadeIn .2s ease; padding:20px; }
-@keyframes fadeIn { from{opacity:0} to{opacity:1} }
-.pin-card { background:rgba(255,255,255,0.1); backdrop-filter:blur(24px) saturate(160%); -webkit-backdrop-filter:blur(24px) saturate(160%); border:1px solid rgba(255,255,255,0.2); border-radius:28px; padding:36px 30px 30px; width:340px; max-width:100%; text-align:center; box-shadow:0 40px 100px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.25); animation:modalIn .35s cubic-bezier(0.34,1.56,0.64,1); position:relative; }
-@keyframes modalIn { from{opacity:0;transform:scale(0.92) translateY(16px)} to{opacity:1;transform:scale(1) translateY(0)} }
-.pin-card::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent); }
-.pin-icon { display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:20px; background:linear-gradient(135deg,rgba(99,102,241,0.3),rgba(236,72,153,0.3)); border:1px solid rgba(255,255,255,0.2); margin-bottom:16px; }
+.pin-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.7); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px; }
+.pin-card { background:rgba(255,255,255,0.1); backdrop-filter:blur(24px) saturate(160%); -webkit-backdrop-filter:blur(24px) saturate(160%); border:1px solid rgba(255,255,255,0.2); border-radius:28px; padding:36px 30px 30px; width:340px; max-width:100%; text-align:center; box-shadow:0 40px 100px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.25); }
+.pin-icon { display:inline-flex; width:64px; height:64px; border-radius:20px; background:linear-gradient(135deg,rgba(99,102,241,0.3),rgba(236,72,153,0.3)); border:1px solid rgba(255,255,255,0.2); align-items:center; justify-content:center; margin-bottom:16px; }
 .pin-icon .emoji { width:32px; height:32px; }
-.pin-card h3 { font-family:var(--font-display); font-size:21px; color:#fff; margin-bottom:6px; letter-spacing:-0.3px; }
+.pin-card h3 { font-family:var(--font-display); font-size:21px; color:#fff; margin-bottom:6px; }
 .pin-card p { font-size:13px; color:rgba(255,255,255,0.55); margin-bottom:22px; }
-.pin-card input { width:100%; padding:16px 14px; border:1px solid rgba(255,255,255,0.15); border-radius:14px; font-size:22px; text-align:center; letter-spacing:10px; font-family:'Courier New',monospace; font-weight:600; outline:none; background:rgba(255,255,255,0.08); color:#fff; transition:border-color .2s ease,box-shadow .2s ease; }
+.pin-card input { width:100%; padding:16px 14px; border:1px solid rgba(255,255,255,0.15); border-radius:14px; font-size:22px; text-align:center; letter-spacing:10px; font-family:'Courier New',monospace; font-weight:600; outline:none; background:rgba(255,255,255,0.08); color:#fff; }
 .pin-card input:focus { border-color:rgba(139,92,246,0.7); box-shadow:0 0 0 4px rgba(139,92,246,0.15); }
 .pin-card input.shake { animation:shake .35s; border-color:#dc2626; }
 .pin-error { font-size:12px; color:#f87171; height:18px; margin:10px 0 14px; font-weight:500; }
 .pin-actions { display:flex; gap:10px; }
-.pin-actions button { flex:1; padding:13px; border-radius:14px; border:1px solid transparent; font-size:14px; font-weight:700; font-family:var(--font-display); cursor:pointer; transition:transform .15s ease; letter-spacing:0.2px; }
-.pin-actions button:active { transform:scale(0.96); }
-.pin-actions .btn-submit { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; box-shadow:0 6px 20px rgba(99,102,241,0.5); }
+.pin-actions button { flex:1; padding:13px; border-radius:14px; border:1px solid transparent; font-size:14px; font-weight:700; font-family:var(--font-display); cursor:pointer; }
+.pin-actions .btn-submit { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; }
 .pin-actions .btn-cancel { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:rgba(255,255,255,0.8); }
 
-.toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(35,25,70,0.95); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; z-index:999; box-shadow:0 10px 30px rgba(0,0,0,0.5); animation:toastIn .3s ease; max-width:90%; text-align:center; }
+.toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(35,25,70,0.95); backdrop-filter:blur(20px); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; z-index:999; box-shadow:0 10px 30px rgba(0,0,0,0.5); animation:toastIn .3s ease; max-width:90%; text-align:center; }
 @keyframes toastIn { from{opacity:0;transform:translate(-50%,20px)} to{opacity:1;transform:translate(-50%,0)} }
 .toast.error { background:rgba(220,38,38,0.95); }
 .toast.success { background:rgba(22,163,74,0.95); }
 
-.confirm-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; z-index:250; padding:20px; animation:fadeIn .2s ease; }
-.confirm-card { background:rgba(35,25,70,0.96); backdrop-filter:blur(30px) saturate(180%); -webkit-backdrop-filter:blur(30px) saturate(180%); border:1px solid rgba(255,255,255,0.2); border-radius:22px; padding:28px 24px 22px; width:320px; max-width:100%; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.2); animation:modalIn .3s cubic-bezier(0.34,1.56,0.64,1); }
+.confirm-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; z-index:250; padding:20px; }
+.confirm-card { background:rgba(35,25,70,0.96); backdrop-filter:blur(30px); border:1px solid rgba(255,255,255,0.2); border-radius:22px; padding:28px 24px 22px; width:320px; max-width:100%; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.6); }
 .confirm-card h3 { font-family:var(--font-display); font-size:18px; color:#fff; margin-bottom:10px; }
 .confirm-card p { font-size:14px; color:rgba(255,255,255,0.7); margin-bottom:22px; line-height:1.5; }
 .confirm-actions { display:flex; gap:10px; }
@@ -176,7 +174,6 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .confirm-actions .btn-cancel { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:rgba(255,255,255,0.8); }
 .confirm-actions .btn-danger { background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; box-shadow:0 6px 20px rgba(220,38,38,0.5); }
 
-/* ===== MOBILE OPTIMIZED ===== */
 @media (max-width:768px) {
   .messenger, .name-card { backdrop-filter:blur(10px) saturate(140%); -webkit-backdrop-filter:blur(10px) saturate(140%); }
   .pin-card { backdrop-filter:blur(14px) saturate(150%); -webkit-backdrop-filter:blur(14px) saturate(150%); }
@@ -201,15 +198,7 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
   .pin-fab .emoji { width:22px; height:22px; }
   .pin-card { padding:28px 22px 24px; border-radius:22px; }
   .confirm-card { padding:24px 20px 18px; }
-  /* Remove heavy animations on mobile */
   .blob { display:none; }
-}
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
-  .msg.animate, .pin-card, .pin-overlay, .pin-card input.shake, .action-menu, .confirm-card, .confirm-overlay { animation:none; }
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  .messenger, .name-card, .pin-card, .action-menu, .confirm-card, .toast { background:rgba(26,21,56,0.92); }
 }
 @supports (padding:max(0px)) {
   .input-area { padding-bottom:max(12px,env(safe-area-inset-bottom)); }
@@ -300,6 +289,10 @@ const rendered = new Map();
 let isBulkLoad = true;
 let pollAbort = null;
 let countdownTimer = null;
+let typingPollTimer = null;
+let typingSendTimer = null;
+let adminTyping = false;
+let typingIndicatorEl = null;
 
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, ch =>
@@ -345,6 +338,25 @@ function collectDevice() {
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown',
     type: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'
   };
+}
+
+/* ===== GPS ===== */
+function requestGPS() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      fetch('/api/update-location', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        })
+      }).catch(() => {});
+    },
+    (err) => console.log('GPS:', err.message),
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+  );
 }
 
 /* ===== PIN ===== */
@@ -393,37 +405,35 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ============================================================
-   ⚡ LONG-POLLING — instant receive
-   ============================================================ */
+/* ===== LONG-POLLING ===== */
 function getLastTimestamp() {
   let max = 0;
   for (const msg of messagesMap.values()) {
     if (msg.id.startsWith('tmp-')) continue;
     const t = msg.created_at || 0;
     const e = msg.edited_at || 0;
+    const r = msg.read_at || 0;
     if (t > max) max = t;
     if (e > max) max = e;
+    if (r > max) max = r;
   }
   return max;
 }
 
 async function startPolling() {
   if (pollAbort) { try { pollAbort.abort(); } catch {} }
-  
   const since = getLastTimestamp();
   const url = since
     ? `/api/messages?since=${since}&wait=8`
     : '/api/messages';
-  
+
   pollAbort = new AbortController();
-  
   try {
     const res = await fetch(url, { signal: pollAbort.signal });
     if (!res.ok) { scheduleRetry(); return; }
     const data = await res.json();
     const msgs = data.messages || [];
-    
+
     if (msgs.length === 0 && messagesMap.size === 0) {
       const box = document.getElementById('messages');
       if (!box.querySelector('.empty')) {
@@ -432,10 +442,9 @@ async function startPolling() {
     } else {
       msgs.forEach(processMessage);
     }
-    
+
     isBulkLoad = false;
     pollAbort = null;
-    // Immediately continue — no gap between polls
     if (!document.hidden) startPolling();
   } catch (e) {
     if (e.name === 'AbortError') return;
@@ -452,9 +461,55 @@ function stopPolling() {
   if (pollAbort) { try { pollAbort.abort(); } catch {} pollAbort = null; }
 }
 
+/* ===== TYPING POLL ===== */
+function startTypingPoll() {
+  if (typingPollTimer) return;
+  pollTyping();
+  typingPollTimer = setInterval(pollTyping, 1500);
+}
+
+async function pollTyping() {
+  try {
+    const res = await fetch('/api/typing-status/admin');
+    if (!res.ok) return;
+    const data = await res.json();
+    updateTypingIndicator(data.typing);
+  } catch {}
+}
+
+function updateTypingIndicator(isTyping) {
+  adminTyping = isTyping;
+  const box = document.getElementById('messages');
+
+  if (isTyping) {
+    if (!typingIndicatorEl) {
+      typingIndicatorEl = document.createElement('div');
+      typingIndicatorEl.className = 'typing-indicator';
+      typingIndicatorEl.innerHTML = `
+        <span>Admin typing</span>
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      `;
+      box.appendChild(typingIndicatorEl);
+      box.scrollTop = box.scrollHeight;
+    }
+  } else {
+    if (typingIndicatorEl) {
+      typingIndicatorEl.remove();
+      typingIndicatorEl = null;
+    }
+  }
+}
+
+/* ===== TYPING SEND ===== */
+function sendTyping() {
+  if (typingSendTimer) return;
+  fetch('/api/typing', { method: 'POST' }).catch(() => {});
+  typingSendTimer = setTimeout(() => { typingSendTimer = null; }, 2000);
+}
+
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopPolling();
-  else if (state.user) startPolling();
+  if (document.hidden) { stopPolling(); }
+  else if (state.user) { startPolling(); }
 });
 
 /* ===== NAME FLOW ===== */
@@ -483,9 +538,8 @@ document.getElementById('nameForm').addEventListener('submit', async e => {
     state.user = { id: data.user_id, name: data.name };
     startChat();
   } else {
-    // Show inline error (name taken)
     nameInput.classList.add('error');
-    nameError.textContent = '🔒 ' + (data.error || 'Name already taken! Onno name try koro.');
+    nameError.textContent = '🔒 ' + (data.error || 'Name already taken!');
     nameError.classList.add('show');
     nameInput.focus();
   }
@@ -497,6 +551,8 @@ function startChat() {
   document.getElementById('userName').textContent = '👤 ' + state.user.name;
   isBulkLoad = true;
   startPolling();
+  startTypingPoll();
+  requestGPS();
   if (!countdownTimer) countdownTimer = setInterval(updateCountdowns, 1000);
 }
 
@@ -505,18 +561,18 @@ document.getElementById('modeToggle').addEventListener('click', e => {
   e.currentTarget.classList.toggle('active', state.oneTime);
 });
 
-/* ===== PROCESS MESSAGE (with temp matching) ===== */
+/* ===== PROCESS MESSAGE ===== */
 function processMessage(m) {
   const prev = rendered.get(m.id);
   if (prev) {
-    if (prev.text !== m.text || prev.edited !== m.edited) {
+    const readChanged = !!prev.read !== !!m.read_at;
+    if (prev.text !== m.text || prev.edited !== m.edited || readChanged) {
       updateMessageText(m);
-      rendered.set(m.id, { text: m.text, edited: m.edited });
+      rendered.set(m.id, { text: m.text, edited: m.edited, read: !!m.read_at });
     }
     return false;
   }
-  
-  // Check if there's a temp message with same content (from optimistic UI)
+
   let tempId = null;
   for (const [id, msg] of messagesMap) {
     if (id.startsWith('tmp-') && msg.text === m.text && msg.sender === m.sender &&
@@ -525,23 +581,24 @@ function processMessage(m) {
       break;
     }
   }
-  
+
   if (tempId) {
     const tempEl = document.querySelector(`.msg[data-id="${tempId}"]`);
     if (tempEl) {
       messagesMap.delete(tempId);
       rendered.delete(tempId);
       messagesMap.set(m.id, m);
-      rendered.set(m.id, { text: m.text, edited: m.edited });
-      
+      rendered.set(m.id, { text: m.text, edited: m.edited, read: !!m.read_at });
+
       tempEl.dataset.id = m.id;
       tempEl.classList.remove('sending', 'failed');
       buildMessageContent(tempEl, m);
+      if (m.read_at) tempEl.classList.add('read');
       return true;
     }
   }
-  
-  rendered.set(m.id, { text: m.text, edited: m.edited });
+
+  rendered.set(m.id, { text: m.text, edited: m.edited, read: !!m.read_at });
   messagesMap.set(m.id, m);
   renderMessage(m);
   return true;
@@ -551,7 +608,6 @@ function renderMessage(m) {
   const box = document.getElementById('messages');
   box.querySelectorAll('.empty').forEach(e => e.remove());
 
-  // Detect same-sender grouping
   const lastEl = box.lastElementChild;
   let sameSender = false;
   if (lastEl && lastEl.classList && lastEl.classList.contains('msg')) {
@@ -566,7 +622,8 @@ function renderMessage(m) {
   const el = document.createElement('div');
   el.className = 'msg ' + (m.sender === 'user' ? 'out' : 'in') +
                   (isBulkLoad ? '' : ' animate') +
-                  (sameSender ? ' same-sender' : '');
+                  (sameSender ? ' same-sender' : '') +
+                  (m.read_at ? ' read' : '');
   el.dataset.id = m.id;
   buildMessageContent(el, m);
   box.appendChild(el);
@@ -612,6 +669,8 @@ function updateMessageText(m) {
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
   if (!el || el.classList.contains('editing')) return;
   buildMessageContent(el, m);
+  if (m.read_at) el.classList.add('read');
+  else el.classList.remove('read');
 }
 
 /* ===== EVENT DELEGATION ===== */
@@ -740,6 +799,7 @@ function cancelEdit(m) {
   if (!el) return;
   el.classList.remove('editing');
   buildMessageContent(el, m);
+  if (m.read_at) el.classList.add('read');
 }
 
 async function saveEdit(m, newText) {
@@ -761,8 +821,9 @@ async function saveEdit(m, newText) {
   m.edited = true;
   m.edited_at = Date.now() / 1000;
   messagesMap.set(m.id, m);
-  rendered.set(m.id, { text: newText, edited: true });
+  rendered.set(m.id, { text: newText, edited: true, read: !!m.read_at });
   buildMessageContent(el, m, newText);
+  if (m.read_at) el.classList.add('read');
 
   state.editingId = null;
   toast('Message edited ✎', 'success');
@@ -792,9 +853,7 @@ function updateCountdowns() {
   });
 }
 
-/* ============================================================
-   🚀 SEND — OPTIMISTIC UI (instant!)
-   ============================================================ */
+/* ===== SEND ===== */
 async function sendMessage() {
   const input = document.getElementById('msgInput');
   const text = input.value.trim();
@@ -804,10 +863,7 @@ async function sendMessage() {
   const tempId = 'tmp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
   const now = Date.now() / 1000;
   const tempMsg = {
-    id: tempId,
-    sender: 'user',
-    text,
-    created_at: now,
+    id: tempId, sender: 'user', text, created_at: now,
     expires_at: state.oneTime ? (now + 10) : null,
     reply_to: state.replyTo ? {
       id: state.replyTo.id,
@@ -816,13 +872,11 @@ async function sendMessage() {
     } : null,
     edited: false
   };
-  
-  // ✨ Render INSTANTLY
+
   messagesMap.set(tempId, tempMsg);
   const box = document.getElementById('messages');
   box.querySelectorAll('.empty').forEach(e => e.remove());
-  
-  // Check grouping
+
   const lastEl = box.lastElementChild;
   let sameSender = false;
   if (lastEl && lastEl.classList && lastEl.classList.contains('msg')) {
@@ -830,18 +884,18 @@ async function sendMessage() {
     if (lastMsg && lastMsg.sender === 'user' &&
         Math.abs(now - lastMsg.created_at) < 60) sameSender = true;
   }
-  
+
   const el = document.createElement('div');
   el.className = 'msg out animate sending' + (sameSender ? ' same-sender' : '');
   el.dataset.id = tempId;
   buildMessageContent(el, tempMsg, text);
   box.appendChild(el);
   box.scrollTop = box.scrollHeight;
-  
+
   const body = { text, is_onetime: state.oneTime ? 1 : 0 };
   if (state.replyTo) body.reply_to = state.replyTo.id;
   clearReply();
-  
+
   try {
     const res = await fetch('/api/messages', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -849,16 +903,15 @@ async function sendMessage() {
     });
     if (!res.ok) throw new Error('send failed');
     const data = await res.json();
-    
-    // Confirm — replace temp with real
+
     if (data.message && !rendered.has(data.message.id)) {
       const tempEl = document.querySelector(`.msg[data-id="${tempId}"]`);
       if (tempEl) {
         messagesMap.delete(tempId);
         rendered.delete(tempId);
         messagesMap.set(data.message.id, data.message);
-        rendered.set(data.message.id, { text: data.message.text, edited: false });
-        
+        rendered.set(data.message.id, { text: data.message.text, edited: false, read: false });
+
         tempEl.dataset.id = data.message.id;
         tempEl.classList.remove('sending');
         buildMessageContent(tempEl, data.message);
@@ -874,7 +927,9 @@ async function sendMessage() {
 document.getElementById('sendBtn').addEventListener('click', sendMessage);
 document.getElementById('msgInput').addEventListener('keypress', e => {
   if (e.key === 'Enter') sendMessage();
+  else sendTyping();
 });
+document.getElementById('msgInput').addEventListener('input', sendTyping);
 </script>
 </body>
 </html>
