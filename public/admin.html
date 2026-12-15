@@ -32,35 +32,56 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 
 .layout { display:flex; height:100vh; height:100dvh; padding:18px; gap:18px; }
 
+/* ===== USERS PANEL ===== */
 .users-panel { width:340px; background:rgba(255,255,255,0.06); backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); border:1px solid rgba(255,255,255,0.12); border-radius:24px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); contain:layout style paint; }
 .users-header { padding:24px 22px 12px; flex-shrink:0; }
 .users-header h1 { font-family:var(--font-display); font-size:22px; font-weight:800; background:linear-gradient(135deg,#fff,#c7b8ff 60%,#ffb3d9); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:-0.6px; display:flex; align-items:center; gap:10px; }
 .users-header .subtitle { padding:8px 0 0; font-size:12.5px; color:rgba(255,255,255,0.5); font-weight:500; }
+
 .user-list { flex:1; overflow-y:auto; padding:4px 10px 12px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; contain:layout style paint; }
 .user-list::-webkit-scrollbar { width:5px; }
 .user-list::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:10px; }
 
-.user-item { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; cursor:pointer; transition:background .15s ease,border-color .15s ease; margin-bottom:4px; border:1px solid transparent; }
+.user-item { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; cursor:pointer; transition:background .15s ease,border-color .15s ease; margin-bottom:4px; border:1px solid transparent; position:relative; }
 .user-item:active { background:rgba(255,255,255,0.08); }
+@media (hover:hover) {
+  .user-item:hover { background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.08); }
+}
 .user-item.active { background:rgba(139,92,246,0.18); border-color:rgba(139,92,246,0.35); }
-.u-avatar { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; font-size:14px; font-family:var(--font-display); background:linear-gradient(135deg,var(--a1),var(--a2)); flex-shrink:0; box-shadow:0 4px 14px rgba(99,102,241,0.4); letter-spacing:0.3px; }
+
+.u-avatar { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; font-size:14px; font-family:var(--font-display); background:linear-gradient(135deg,var(--a1),var(--a2)); flex-shrink:0; box-shadow:0 4px 14px rgba(99,102,241,0.4); letter-spacing:0.3px; position:relative; }
+.u-avatar.online::after { content:''; position:absolute; bottom:0; right:0; width:12px; height:12px; border-radius:50%; background:#22c55e; border:2px solid rgba(26,21,56,0.9); box-shadow:0 0 6px rgba(34,197,94,0.8); }
 .u-info { flex:1; min-width:0; }
-.u-name { font-weight:600; font-size:14px; color:#fff; margin-bottom:3px; }
+.u-name { font-weight:600; font-size:14px; color:#fff; margin-bottom:3px; display:flex; align-items:center; gap:6px; }
+.u-status { font-size:10px; padding:1px 6px; border-radius:6px; background:rgba(34,197,94,0.2); color:#4ade80; font-weight:600; }
+.u-status.offline { background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.4); }
 .u-preview { font-size:12.5px; color:rgba(255,255,255,0.45); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.u-meta { font-size:10.5px; color:rgba(255,255,255,0.35); margin-top:2px; display:flex; align-items:center; gap:4px; }
 .u-badge { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; border-radius:10px; display:grid; place-items:center; padding:0 7px; box-shadow:0 3px 10px rgba(99,102,241,0.5); flex-shrink:0; }
 
+/* ===== CHAT PANEL ===== */
 .chat-panel { flex:1; background:rgba(255,255,255,0.06); backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); border:1px solid rgba(255,255,255,0.12); border-radius:24px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); contain:layout style paint; }
 
-.chat-header { padding:20px 26px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:14px; background:rgba(255,255,255,0.03); flex-shrink:0; }
-.chat-header h2 { font-family:var(--font-display); font-size:16px; font-weight:700; color:#fff; }
+.chat-header { padding:16px 24px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:14px; background:rgba(255,255,255,0.03); flex-shrink:0; }
+.chat-header-info { flex:1; min-width:0; }
+.chat-header h2 { font-family:var(--font-display); font-size:16px; font-weight:700; color:#fff; display:flex; align-items:center; gap:8px; }
 .chat-header .placeholder { color:rgba(255,255,255,0.4); font-size:14px; }
-.chat-avatar { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; font-size:14px; font-family:var(--font-display); background:linear-gradient(135deg,var(--a1),var(--a2)); box-shadow:0 4px 14px rgba(99,102,241,0.4); flex-shrink:0; }
+.chat-header .hint { font-size:11.5px; color:rgba(255,255,255,0.45); margin-top:2px; }
+.chat-avatar { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; font-size:14px; font-family:var(--font-display); background:linear-gradient(135deg,var(--a1),var(--a2)); box-shadow:0 4px 14px rgba(99,102,241,0.4); flex-shrink:0; position:relative; }
+.chat-avatar.online::after { content:''; position:absolute; bottom:0; right:0; width:11px; height:11px; border-radius:50%; background:#22c55e; border:2px solid rgba(26,21,56,0.9); }
+
+.header-actions { display:flex; gap:8px; flex-shrink:0; }
+.hdr-btn { width:36px; height:36px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.06); color:#fff; cursor:pointer; display:grid; place-items:center; font-size:15px; transition:background .15s ease; }
+.hdr-btn:active { background:rgba(255,255,255,0.15); }
+.hdr-btn.danger { color:#f87171; }
+.hdr-btn.danger:active { background:rgba(220,38,38,0.25); }
 
 .messages { flex:1; overflow-y:auto; padding:24px 26px; display:flex; flex-direction:column; gap:12px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; contain:layout style paint; }
 .messages::-webkit-scrollbar { width:6px; }
 .messages::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:10px; }
 
-.msg { max-width:70%; padding:13px 18px; border-radius:22px; font-size:14.5px; line-height:1.5; word-wrap:break-word; content-visibility:auto; contain-intrinsic-size:auto 60px; user-select:none; }
+.msg { max-width:70%; padding:13px 18px; border-radius:22px; font-size:14.5px; line-height:1.5; word-wrap:break-word; content-visibility:auto; contain-intrinsic-size:auto 60px; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .15s ease; }
+.msg.pressing { transform:scale(0.98); opacity:0.9; }
 .msg.animate { animation:msgIn .3s cubic-bezier(0.34,1.56,0.64,1); }
 @keyframes msgIn { from{opacity:0;transform:translateY(8px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
 .msg.in { align-self:flex-start; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.18); color:#fff; border-bottom-left-radius:8px; }
@@ -89,10 +110,12 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 
 .empty { align-self:center; color:rgba(255,255,255,0.4); font-size:13.5px; padding:40px; text-align:center; }
 
-.action-menu { position:fixed; background:rgba(35,25,70,0.96); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.15); border-radius:14px; padding:4px; z-index:200; box-shadow:0 10px 30px rgba(0,0,0,0.5); min-width:150px; animation:menuIn .15s ease; }
+.action-menu { position:fixed; background:rgba(35,25,70,0.96); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.15); border-radius:14px; padding:4px; z-index:200; box-shadow:0 10px 30px rgba(0,0,0,0.5); min-width:160px; animation:menuIn .15s ease; }
 @keyframes menuIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
 .action-menu button { display:flex; align-items:center; gap:10px; width:100%; padding:11px 14px; text-align:left; background:transparent; border:none; color:#fff; font-size:14px; cursor:pointer; border-radius:9px; font-family:var(--font-body); }
 .action-menu button:active, .action-menu button:hover { background:rgba(139,92,246,0.25); }
+.action-menu button.danger { color:#f87171; }
+.action-menu button.danger:active { background:rgba(220,38,38,0.2); }
 .action-menu .menu-icon { font-size:16px; }
 
 .reply-bar { display:flex; align-items:center; gap:10px; padding:10px 16px; background:rgba(139,92,246,0.12); border-top:1px solid rgba(139,92,246,0.25); flex-shrink:0; }
@@ -103,25 +126,47 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 .reply-bar-close { width:30px; height:30px; border-radius:8px; border:none; background:rgba(255,255,255,0.1); color:#fff; cursor:pointer; font-size:14px; flex-shrink:0; }
 
 .input-area { padding:18px 22px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); flex-shrink:0; }
-.input-area input { flex:1; padding:15px 20px; border-radius:26px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.08); font-size:14.5px; font-family:var(--font-body); color:#fff; outline:none; transition:border-color .2s ease,box-shadow .2s ease; min-width:0; }
+.input-area input { flex:1; padding:15px 20px; border-radius:26px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.08); font-size:14.5px; font-family:var(--font-body); color:#fff; outline:none; min-width:0; }
 .input-area input::placeholder { color:rgba(255,255,255,0.35); }
 .input-area input:focus { border-color:rgba(139,92,246,0.6); box-shadow:0 0 0 4px rgba(139,92,246,0.12); }
-.send-btn { width:50px; height:50px; border-radius:50%; border:none; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; cursor:pointer; display:grid; place-items:center; box-shadow:0 6px 20px rgba(99,102,241,0.55),inset 0 1px 0 rgba(255,255,255,0.3); transition:transform .15s ease; flex-shrink:0; }
+.send-btn { width:50px; height:50px; border-radius:50%; border:none; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; cursor:pointer; display:grid; place-items:center; box-shadow:0 6px 20px rgba(99,102,241,0.55),inset 0 1px 0 rgba(255,255,255,0.3); flex-shrink:0; }
 .send-btn:active { transform:scale(0.92); }
 .send-btn .emoji { width:22px; height:22px; filter:brightness(0) invert(1); }
 
 .back-btn { display:none; }
 
+/* ===== INFO DRAWER ===== */
+.drawer-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); z-index:300; display:flex; justify-content:flex-end; animation:fadeIn .2s ease; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.drawer { width:380px; max-width:92vw; height:100%; background:rgba(26,21,56,0.96); backdrop-filter:blur(30px) saturate(180%); -webkit-backdrop-filter:blur(30px) saturate(180%); border-left:1px solid rgba(255,255,255,0.15); padding:26px 22px; overflow-y:auto; animation:slideIn .3s cubic-bezier(0.34,1.56,0.64,1); box-shadow:-20px 0 60px rgba(0,0,0,0.5); }
+@keyframes slideIn { from{transform:translateX(100%)} to{transform:translateX(0)} }
+.drawer h2 { font-family:var(--font-display); font-size:20px; margin-bottom:6px; background:linear-gradient(135deg,#fff,#c7b8ff); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.drawer .subtitle { font-size:12.5px; color:rgba(255,255,255,0.5); margin-bottom:24px; }
+.drawer-close { position:absolute; top:18px; right:18px; width:34px; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:#fff; cursor:pointer; font-size:15px; }
+.info-section { margin-bottom:22px; }
+.info-section-title { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.45); font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.info-section-title::after { content:''; flex:1; height:1px; background:rgba(255,255,255,0.1); }
+.info-row { display:flex; justify-content:space-between; align-items:flex-start; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); gap:12px; }
+.info-row:last-child { border-bottom:none; }
+.info-label { font-size:13px; color:rgba(255,255,255,0.55); flex-shrink:0; }
+.info-value { font-size:13px; color:#fff; text-align:right; word-break:break-word; font-weight:500; }
+.info-value.mono { font-family:'Courier New',monospace; font-size:12px; color:#c7b8ff; }
+
+.toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(35,25,70,0.95); backdrop-filter:blur(20px); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; z-index:999; box-shadow:0 10px 30px rgba(0,0,0,0.5); animation:toastIn .3s ease; }
+@keyframes toastIn { from{opacity:0;transform:translate(-50%,20px)} to{opacity:1;transform:translate(-50%,0)} }
+.toast.error { background:rgba(220,38,38,0.95); }
+.toast.success { background:rgba(22,163,74,0.95); }
+
 @media (max-width:800px) {
   .users-panel, .chat-panel { backdrop-filter:blur(12px) saturate(140%); -webkit-backdrop-filter:blur(12px) saturate(140%); }
-  .msg.in, .input-area input, .mode-toggle { backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .msg.in, .input-area input { backdrop-filter:none; -webkit-backdrop-filter:none; }
   .layout { padding:0; gap:0; }
   .users-panel, .chat-panel { border-radius:0; border:none; height:100dvh; }
   .users-panel { width:100%; position:fixed; inset:0; z-index:10; }
   .users-panel.hide-mobile { display:none; }
   .users-header { padding:18px 16px 10px; }
   .users-header h1 { font-size:20px; }
-  .chat-header { padding:14px 16px; }
+  .chat-header { padding:12px 14px; }
   .chat-header h2 { font-size:15px; }
   .chat-avatar { width:40px; height:40px; font-size:13px; }
   .messages { padding:16px 14px 12px; gap:10px; }
@@ -130,6 +175,8 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
   .input-area input { padding:13px 16px; font-size:15px; }
   .send-btn { width:46px; height:46px; }
   .back-btn { display:grid !important; width:38px; height:38px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:#fff; font-size:16px; cursor:pointer; place-items:center; flex-shrink:0; }
+  .hdr-btn { width:34px; height:34px; font-size:14px; }
+  .drawer { width:100%; max-width:100%; }
 }
 
 @supports (padding:max(0px)) {
@@ -139,11 +186,11 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
-  .msg.animate, .action-menu { animation:none; }
+  .msg.animate, .action-menu, .drawer { animation:none; }
 }
 
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  .users-panel, .chat-panel, .action-menu { background:rgba(26,21,56,0.92); }
+  .users-panel, .chat-panel, .action-menu, .drawer { background:rgba(26,21,56,0.92); }
 }
 </style>
 </head>
@@ -190,7 +237,7 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 
 <script>
 /* ============================================================
-   🔐 ADMIN PIN — localStorage + cookie
+   🔐 PIN — localStorage + cookie
    ============================================================ */
 const ADMIN_PIN = localStorage.getItem('admin_pin') || '';
 const headers = (extra = {}) => ({
@@ -198,7 +245,6 @@ const headers = (extra = {}) => ({
   ...extra
 });
 
-/* Logout: Ctrl+Shift+U */
 document.addEventListener('keydown', async e => {
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'u') {
     e.preventDefault();
@@ -211,7 +257,10 @@ document.addEventListener('keydown', async e => {
 /* ===== STATE ===== */
 let selectedUid = null;
 let selectedName = '';
-let rendered = new Map();  // id -> {text, edited}
+let selectedUser = null;
+let allUsers = [];
+const messagesMap = new Map();
+let rendered = new Map();
 let msgPollTimer = null;
 let userPollTimer = null;
 let isBulkLoad = true;
@@ -221,10 +270,32 @@ let editingId = null;
 const isMobile = () => window.innerWidth <= 800;
 const usersPanel = document.getElementById('usersPanel');
 
+/* ===== HELPERS ===== */
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, ch =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+function timeAgo(ts) {
+  if (!ts) return 'never';
+  const diff = Date.now()/1000 - ts;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  return Math.floor(diff/86400) + 'd ago';
+}
+
 /* ===== LOAD USERS ===== */
 async function loadUsers() {
   const res = await fetch('/api/admin/users', { headers: headers() });
-
   if (res.status === 401) {
     localStorage.removeItem('admin_pin');
     window.location.href = '/';
@@ -233,6 +304,7 @@ async function loadUsers() {
   if (!res.ok) return;
 
   const users = await res.json();
+  allUsers = users;
   document.getElementById('userCount').textContent =
     users.length + ' total user' + (users.length === 1 ? '' : 's');
 
@@ -247,12 +319,24 @@ async function loadUsers() {
   users.forEach(u => {
     const el = document.createElement('div');
     el.className = 'user-item' + (u.id === selectedUid ? ' active' : '');
+
     const initial = u.name.substring(0, 2).toUpperCase();
+    const device = u.device || {};
+    const geo = u.geo || {};
+    const location = [geo.city, geo.country].filter(Boolean).join(', ') || 'Unknown';
+    const deviceLabel = [device.browser, device.os].filter(Boolean).join(' · ') || 'Unknown';
+
     el.innerHTML = `
-      <div class="u-avatar">${initial}</div>
+      <div class="u-avatar ${u.online ? 'online' : ''}">${initial}</div>
       <div class="u-info">
-        <div class="u-name">${escapeHtml(u.name)}</div>
+        <div class="u-name">
+          ${escapeHtml(u.name)}
+          <span class="u-status ${u.online ? '' : 'offline'}">${u.online ? 'online' : timeAgo(u.last_seen)}</span>
+        </div>
         <div class="u-preview">${escapeHtml(u.last_msg || 'No messages yet')}</div>
+        <div class="u-meta">
+          🌍 ${escapeHtml(location)} · ${escapeHtml(deviceLabel)}
+        </div>
       </div>
       ${u.unread ? `<span class="u-badge">${u.unread}</span>` : ''}
     `;
@@ -261,16 +345,13 @@ async function loadUsers() {
   });
 }
 
-function escapeHtml(s) {
-  return String(s || '').replace(/[&<>"']/g, ch =>
-    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
-
 /* ===== SELECT USER ===== */
 function selectUser(uid, name) {
   selectedUid = uid;
   selectedName = name;
+  selectedUser = allUsers.find(u => u.id === uid) || null;
   rendered = new Map();
+  messagesMap.clear();
   isBulkLoad = true;
   replyTo = null;
   clearReply();
@@ -278,17 +359,32 @@ function selectUser(uid, name) {
   if (isMobile()) usersPanel.classList.add('hide-mobile');
 
   document.getElementById('messages').innerHTML = '';
+  const isOnline = selectedUser?.online;
   document.getElementById('chatHeader').innerHTML = `
     <button class="back-btn" id="backBtn2" title="Back">←</button>
-    <div class="chat-avatar">${name.substring(0,2).toUpperCase()}</div>
-    <h2>${escapeHtml(name)}</h2>
+    <div class="chat-avatar ${isOnline ? 'online' : ''}">${name.substring(0,2).toUpperCase()}</div>
+    <div class="chat-header-info">
+      <h2>${escapeHtml(name)}</h2>
+      <div class="hint">${isOnline ? '● Online now' : 'Last seen ' + timeAgo(selectedUser?.last_seen)}</div>
+    </div>
+    <div class="header-actions">
+      <button class="hdr-btn" id="infoBtn" title="User info">ℹ️</button>
+      <button class="hdr-btn danger" id="clearBtn" title="Delete all messages">🗑️</button>
+      <button class="hdr-btn danger" id="deleteUserBtn" title="Delete user">❌</button>
+    </div>
   `;
+
   const bb = document.getElementById('backBtn2');
   if (bb) bb.addEventListener('click', () => {
     usersPanel.classList.remove('hide-mobile');
     selectedUid = null;
+    selectedUser = null;
     clearReply();
   });
+
+  document.getElementById('infoBtn').addEventListener('click', showUserInfo);
+  document.getElementById('clearBtn').addEventListener('click', deleteAllMessages);
+  document.getElementById('deleteUserBtn').addEventListener('click', deleteUser);
 
   document.getElementById('inputArea').classList.remove('hidden');
 
@@ -298,11 +394,10 @@ function selectUser(uid, name) {
   loadUsers();
 }
 
-/* ===== POLL ===== */
+/* ===== POLL MESSAGES ===== */
 async function pollMessages() {
   if (!selectedUid) return;
   const res = await fetch(`/api/admin/messages/${selectedUid}`, { headers: headers() });
-
   if (res.status === 401) {
     localStorage.removeItem('admin_pin');
     window.location.href = '/';
@@ -312,7 +407,10 @@ async function pollMessages() {
 
   const msgs = await res.json();
   let appended = false;
-  msgs.forEach(m => { if (processMessage(m)) appended = true; });
+  msgs.forEach(m => {
+    messagesMap.set(m.id, m);
+    if (processMessage(m)) appended = true;
+  });
 
   if (appended) {
     const box = document.getElementById('messages');
@@ -325,7 +423,7 @@ function processMessage(m) {
   const prev = rendered.get(m.id);
   if (prev) {
     if (prev.text !== m.text || prev.edited !== m.edited) {
-      updateMessageDOM(m);
+      updateMessageText(m);
       rendered.set(m.id, { text: m.text, edited: m.edited });
     }
     return false;
@@ -342,7 +440,12 @@ function renderMessage(m) {
   const el = document.createElement('div');
   el.className = 'msg ' + (m.sender === 'admin' ? 'out' : 'in') + (isBulkLoad ? '' : ' animate');
   el.dataset.id = m.id;
+  buildMessageContent(el, m);
+  box.appendChild(el);
+}
 
+function buildMessageContent(el, m, customText) {
+  el.innerHTML = '';
   if (m.reply_to) {
     const q = document.createElement('div');
     q.className = 'msg-quote';
@@ -354,13 +457,13 @@ function renderMessage(m) {
 
   const textEl = document.createElement('span');
   textEl.className = 'msg-text';
-  textEl.textContent = m.text;
+  textEl.textContent = customText !== undefined ? customText : m.text;
   el.appendChild(textEl);
 
   const meta = document.createElement('span');
   meta.className = 'msg-time';
   meta.textContent = new Date(m.created_at * 1000)
-    .toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    .toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
   if (m.edited) {
     const badge = document.createElement('span');
     badge.className = 'edited-badge';
@@ -374,75 +477,84 @@ function renderMessage(m) {
     meta.appendChild(cd);
   }
   el.appendChild(meta);
-
-  attachMessageEvents(el, m);
-  box.appendChild(el);
 }
 
-function updateMessageDOM(m) {
+function updateMessageText(m) {
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
-  if (!el) return;
-  const textEl = el.querySelector('.msg-text');
-  if (textEl) textEl.textContent = m.text;
-  const meta = el.querySelector('.msg-time');
-  if (meta && m.edited && !meta.querySelector('.edited-badge')) {
-    const badge = document.createElement('span');
-    badge.className = 'edited-badge';
-    badge.textContent = '· edited';
-    meta.insertBefore(badge, meta.firstChild);
-  }
+  if (!el || el.classList.contains('editing')) return;
+  buildMessageContent(el, m);
 }
 
-/* ===== LONG-PRESS + RIGHT-CLICK ===== */
-function attachMessageEvents(el, m) {
-  let timer = null, startPos = null;
+/* ===== EVENT DELEGATION ===== */
+const messagesBox = document.getElementById('messages');
+let touchTimer = null, touchStartPos = null;
 
-  el.addEventListener('touchstart', e => {
-    startPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    timer = setTimeout(() => {
-      showActionMenu(e.touches[0].clientX, e.touches[0].clientY, m);
+messagesBox.addEventListener('touchstart', e => {
+  const msgEl = e.target.closest('.msg');
+  if (!msgEl || msgEl.classList.contains('editing')) return;
+  touchStartPos = { x: e.touches[0].clientX, y: e.touches[0].clientY, el: msgEl };
+  msgEl.classList.add('pressing');
+  const id = msgEl.dataset.id;
+  touchTimer = setTimeout(() => {
+    const m = messagesMap.get(id);
+    if (m) {
+      msgEl.classList.remove('pressing');
+      showActionMenu(touchStartPos.x, touchStartPos.y, m);
       if (navigator.vibrate) navigator.vibrate(15);
-    }, 500);
-  }, { passive: true });
-
-  el.addEventListener('touchmove', e => {
-    if (!startPos) return;
-    if (Math.abs(e.touches[0].clientX - startPos.x) > 10 ||
-        Math.abs(e.touches[0].clientY - startPos.y) > 10) {
-      clearTimeout(timer);
     }
-  }, { passive: true });
+  }, 450);
+}, { passive: true });
 
-  el.addEventListener('touchend', () => { clearTimeout(timer); startPos = null; }, { passive: true });
-  el.addEventListener('touchcancel', () => { clearTimeout(timer); startPos = null; }, { passive: true });
+messagesBox.addEventListener('touchmove', e => {
+  if (!touchStartPos) return;
+  if (Math.abs(e.touches[0].clientX - touchStartPos.x) > 10 ||
+      Math.abs(e.touches[0].clientY - touchStartPos.y) > 10) {
+    clearTimeout(touchTimer);
+    touchStartPos.el.classList.remove('pressing');
+  }
+}, { passive: true });
 
-  el.addEventListener('contextmenu', e => {
-    e.preventDefault();
-    showActionMenu(e.clientX, e.clientY, m);
-  });
-}
+messagesBox.addEventListener('touchend', () => {
+  clearTimeout(touchTimer);
+  if (touchStartPos) touchStartPos.el.classList.remove('pressing');
+  touchStartPos = null;
+}, { passive: true });
 
+messagesBox.addEventListener('touchcancel', () => {
+  clearTimeout(touchTimer);
+  if (touchStartPos) touchStartPos.el.classList.remove('pressing');
+  touchStartPos = null;
+}, { passive: true });
+
+messagesBox.addEventListener('contextmenu', e => {
+  const msgEl = e.target.closest('.msg');
+  if (!msgEl || msgEl.classList.contains('editing')) return;
+  e.preventDefault();
+  const m = messagesMap.get(msgEl.dataset.id);
+  if (m) showActionMenu(e.clientX, e.clientY, m);
+});
+
+/* ===== ACTION MENU ===== */
 function showActionMenu(x, y, m) {
   document.querySelectorAll('.action-menu').forEach(el => el.remove());
 
+  const isOwn = m.sender === 'admin';
+
   const menu = document.createElement('div');
   menu.className = 'action-menu';
-  menu.style.left = Math.min(x, window.innerWidth - 170) + 'px';
-  menu.style.top = Math.min(y, window.innerHeight - 130) + 'px';
-
-  const isOwn = m.sender === 'admin';
-  // Admin can edit own messages anytime
-  const canEdit = isOwn;
+  menu.style.left = Math.min(x, window.innerWidth - 190) + 'px';
+  menu.style.top = Math.min(y, window.innerHeight - 170) + 'px';
 
   menu.innerHTML = `
     <button data-a="reply"><span class="menu-icon">↩</span> Reply</button>
-    ${canEdit ? '<button data-a="edit"><span class="menu-icon">✎</span> Edit</button>' : ''}
+    ${isOwn ? '<button data-a="edit"><span class="menu-icon">✎</span> Edit</button>' : ''}
+    <button data-a="delete" class="danger"><span class="menu-icon">🗑️</span> Delete</button>
   `;
 
-  menu.querySelector('[data-a="reply"]').onclick = () => { startReply(m); menu.remove(); };
-  if (canEdit) {
-    menu.querySelector('[data-a="edit"]').onclick = () => { startEdit(m); menu.remove(); };
-  }
+  menu.querySelector('[data-a="reply"]').onclick = (e) => { e.stopPropagation(); startReply(m); menu.remove(); };
+  const editBtn = menu.querySelector('[data-a="edit"]');
+  if (editBtn) editBtn.onclick = (e) => { e.stopPropagation(); startEdit(m); menu.remove(); };
+  menu.querySelector('[data-a="delete"]').onclick = (e) => { e.stopPropagation(); deleteMessage(m); menu.remove(); };
 
   document.body.appendChild(menu);
 
@@ -451,14 +563,13 @@ function showActionMenu(x, y, m) {
       if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('click', handler); }
     };
     document.addEventListener('click', handler);
-  }, 10);
+  }, 20);
 }
 
 /* ===== REPLY ===== */
 const replyBar = document.getElementById('replyBar');
 const replyBarAuthor = document.getElementById('replyBarAuthor');
 const replyBarText = document.getElementById('replyBarText');
-const replyBarClose = document.getElementById('replyBarClose');
 
 function startReply(m) {
   replyTo = { id: m.id, text: m.text, sender: m.sender };
@@ -467,21 +578,14 @@ function startReply(m) {
   replyBar.classList.remove('hidden');
   document.getElementById('msgInput').focus();
 }
+function clearReply() { replyTo = null; replyBar.classList.add('hidden'); }
+document.getElementById('replyBarClose').addEventListener('click', clearReply);
 
-function clearReply() {
-  replyTo = null;
-  replyBar.classList.add('hidden');
-}
-
-replyBarClose.addEventListener('click', clearReply);
-
-/* ===== EDIT ===== */
+/* ===== EDIT (in place) ===== */
 function startEdit(m) {
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
   if (!el || el.classList.contains('editing')) return;
   editingId = m.id;
-
-  el.dataset.originalHTML = el.innerHTML;
   el.classList.add('editing');
   el.innerHTML = `
     <input class="msg-edit-input" value="${escapeHtml(m.text)}" maxlength="1000">
@@ -490,16 +594,12 @@ function startEdit(m) {
       <button class="msg-edit-save">Save</button>
     </div>
   `;
-
   const input = el.querySelector('.msg-edit-input');
   input.focus();
   input.setSelectionRange(input.value.length, input.value.length);
-
   el.querySelector('.msg-edit-cancel').onclick = () => cancelEdit(m);
   el.querySelector('.msg-edit-save').onclick = () => saveEdit(m, input.value.trim());
-  input.addEventListener('keypress', e => {
-    if (e.key === 'Enter') saveEdit(m, input.value.trim());
-  });
+  input.addEventListener('keypress', e => { if (e.key === 'Enter') saveEdit(m, input.value.trim()); });
 }
 
 function cancelEdit(m) {
@@ -507,8 +607,7 @@ function cancelEdit(m) {
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
   if (!el) return;
   el.classList.remove('editing');
-  el.innerHTML = el.dataset.originalHTML || '';
-  attachMessageEvents(el, m);
+  buildMessageContent(el, m);
 }
 
 async function saveEdit(m, newText) {
@@ -520,18 +619,192 @@ async function saveEdit(m, newText) {
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    alert(data.error || 'Edit failed');
+    toast(data.error || 'Edit failed', 'error');
     return;
   }
-  editingId = null;
+
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
-  if (el) el.remove();
-  rendered.delete(m.id);
+  if (!el) return;
+  el.classList.remove('editing');
+
   m.text = newText;
   m.edited = true;
-  m.edited_at = Date.now() / 1000;
+  m.edited_at = Date.now()/1000;
+  messagesMap.set(m.id, m);
   rendered.set(m.id, { text: newText, edited: true });
-  renderMessage(m);
+  buildMessageContent(el, m, newText);
+
+  editingId = null;
+  toast('Message edited ✎', 'success');
+}
+
+/* ===== DELETE SINGLE ===== */
+async function deleteMessage(m) {
+  if (!confirm('Delete this message permanently?')) return;
+  const res = await fetch(`/api/admin/messages/${m.id}`, {
+    method: 'DELETE',
+    headers: headers()
+  });
+  if (!res.ok) { toast('Delete failed', 'error'); return; }
+  const el = document.querySelector(`.msg[data-id="${m.id}"]`);
+  if (el) el.remove();
+  messagesMap.delete(m.id);
+  rendered.delete(m.id);
+  toast('Message deleted 🗑️', 'success');
+}
+
+/* ===== DELETE ALL MESSAGES ===== */
+async function deleteAllMessages() {
+  if (!selectedUid) return;
+  if (!confirm(`Delete ALL messages with ${selectedName}? This cannot be undone.`)) return;
+
+  const res = await fetch(`/api/admin/users/${selectedUid}/messages`, {
+    method: 'DELETE',
+    headers: headers()
+  });
+  if (!res.ok) { toast('Delete failed', 'error'); return; }
+
+  const data = await res.json().catch(() => ({ deleted: 0 }));
+  document.getElementById('messages').innerHTML =
+    '<div class="empty">All messages deleted 🗑️</div>';
+  messagesMap.clear();
+  rendered.clear();
+  toast(`Deleted ${data.deleted || 0} messages`, 'success');
+  loadUsers();
+}
+
+/* ===== DELETE USER ===== */
+async function deleteUser() {
+  if (!selectedUid) return;
+  if (!confirm(`Delete user "${selectedName}" + all their messages? This cannot be undone.`)) return;
+
+  const res = await fetch(`/api/admin/users/${selectedUid}`, {
+    method: 'DELETE',
+    headers: headers()
+  });
+  if (!res.ok) { toast('Delete failed', 'error'); return; }
+
+  toast('User deleted ❌', 'success');
+  selectedUid = null;
+  selectedUser = null;
+  usersPanel.classList.remove('hide-mobile');
+  document.getElementById('chatHeader').innerHTML = `
+    <button class="back-btn" id="backBtn" title="Back">←</button>
+    <span class="placeholder">← Ekta user select koro chat korote</span>
+  `;
+  document.getElementById('messages').innerHTML =
+    '<div class="empty">No user selected</div>';
+  document.getElementById('inputArea').classList.add('hidden');
+  messagesMap.clear();
+  rendered.clear();
+  loadUsers();
+}
+
+/* ===== USER INFO DRAWER ===== */
+function showUserInfo() {
+  if (!selectedUser) return;
+  const u = selectedUser;
+  const device = u.device || {};
+  const geo = u.geo || {};
+  const created = new Date(u.created_at * 1000).toLocaleString();
+  const lastSeen = u.last_seen ? new Date(u.last_seen * 1000).toLocaleString() : 'never';
+
+  const drawer = document.createElement('div');
+  drawer.className = 'drawer-overlay';
+  drawer.innerHTML = `
+    <div class="drawer" style="position:relative">
+      <button class="drawer-close" id="drawerClose">✕</button>
+      <h2>${escapeHtml(u.name)}</h2>
+      <div class="subtitle">User info & device details</div>
+
+      <div class="info-section">
+        <div class="info-section-title">🌐 Network</div>
+        <div class="info-row">
+          <span class="info-label">IP address</span>
+          <span class="info-value mono">${escapeHtml(u.ip || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Country</span>
+          <span class="info-value">${escapeHtml(geo.country || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Region</span>
+          <span class="info-value">${escapeHtml(geo.region || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">City</span>
+          <span class="info-value">${escapeHtml(geo.city || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">ISP</span>
+          <span class="info-value">${escapeHtml(geo.isp || 'Unknown')}</span>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <div class="info-section-title">📱 Device</div>
+        <div class="info-row">
+          <span class="info-label">Type</span>
+          <span class="info-value">${escapeHtml(device.type || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">OS</span>
+          <span class="info-value">${escapeHtml(device.os || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Browser</span>
+          <span class="info-value">${escapeHtml(device.browser || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Platform</span>
+          <span class="info-value">${escapeHtml(device.platform || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Screen</span>
+          <span class="info-value">${escapeHtml(device.screen || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Language</span>
+          <span class="info-value">${escapeHtml(device.language || 'Unknown')}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Timezone</span>
+          <span class="info-value">${escapeHtml(device.timezone || 'Unknown')}</span>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <div class="info-section-title">🕐 Activity</div>
+        <div class="info-row">
+          <span class="info-label">Joined</span>
+          <span class="info-value">${created}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Last seen</span>
+          <span class="info-value">${lastSeen}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Status</span>
+          <span class="info-value" style="color:${u.online ? '#4ade80' : 'rgba(255,255,255,0.6)'}">
+            ${u.online ? '● Online' : '○ Offline'}
+          </span>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <div class="info-section-title">🖥️ User Agent</div>
+        <div class="info-row">
+          <span class="info-value mono" style="text-align:left; font-size:11px; line-height:1.4">
+            ${escapeHtml(device.ua || 'Unknown')}
+          </span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(drawer);
+  drawer.querySelector('#drawerClose').onclick = () => drawer.remove();
+  drawer.addEventListener('click', e => { if (e.target === drawer) drawer.remove(); });
 }
 
 /* ===== SEND REPLY ===== */
