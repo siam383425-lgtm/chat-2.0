@@ -1,7 +1,7 @@
 from flask import Flask, request, jsonify
 from pymongo import MongoClient
 from bson import ObjectId
-import os, time, json, urllib.request
+import os, time, json, urllib.request, re
 
 app = Flask(__name__)
 
@@ -11,7 +11,7 @@ MONGO_URI = os.environ.get(
 )
 DB_NAME = os.environ.get('DB_NAME', 'onetime_chat')
 ADMIN_PIN = os.environ.get('ADMIN_PIN', '5201314')
-EDIT_WINDOW = 60 * 60  # 60 minutes for user edits
+EDIT_WINDOW = 60 * 60  # 60 minutes
 
 client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
 db = client[DB_NAME]
@@ -20,6 +20,7 @@ messages = db['messages']
 
 users.create_index('name')
 messages.create_index([('user_id', 1), ('created_at', 1)])
+messages.create_index([('user_id', 1), ('edited_at', 1)])
 
 
 # ==========================================
@@ -111,7 +112,6 @@ def geo_lookup(ip):
 
 
 def touch_user(uid):
-    """Update last_seen if >30s old (reduce writes)."""
     try:
         u = users.find_one({'_id': ObjectId(uid)}, {'last_seen': 1})
         if not u:
@@ -120,6 +120,27 @@ def touch_user(uid):
             users.update_one({'_id': ObjectId(uid)}, {'$set': {'last_seen': time.time()}})
     except Exception:
         pass
+
+
+def long_poll_query(uid, since_ts, wait):
+    """Wait up to `wait` seconds for new messages or edits after `since_ts`."""
+    deadline = time.time() + wait
+    while time.time() < deadline:
+        now_ts = time.time()
+        rows = list(messages.find({
+            'user_id': uid,
+            '$or': [
+                {'created_at': {'$gt': since_ts}},
+                {'edited_at': {'$gte': since_ts}}
+            ],
+            '$and': [
+                {'$or': [{'expires_at': None}, {'expires_at': {'$gt': now_ts}}]}
+            ]
+        }).sort('created_at', 1).limit(50))
+        if rows:
+            return rows
+        time.sleep(0.25)
+    return []
 
 
 # ==========================================
@@ -166,6 +187,16 @@ def register():
     name = (data.get('name') or '').strip()
     if not name:
         return jsonify({'error': 'Name required'}), 400
+
+    # ✅ NAME UNIQUENESS — case-insensitive
+    existing = users.find_one({
+        'name': {'$regex': f'^{re.escape(name)}$', '$options': 'i'}
+    })
+    if existing:
+        return jsonify({
+            'error': f'"{name}" name already taken! Onno name try koro.',
+            'code': 'name_taken'
+        }), 409
 
     ip = get_client_ip()
     device = data.get('device', {}) or {}
@@ -233,25 +264,41 @@ def user_messages():
         if not text:
             return jsonify({'error': 'empty'}), 400
         now = time.time()
-        messages.insert_one({
+        doc = {
             'user_id': uid, 'sender': 'user', 'text': text,
             'is_onetime': onetime, 'created_at': now,
             'expires_at': (now + 10) if onetime else None,
             'reply_to': build_reply_to(reply_id),
             'edited': False, 'edited_at': None
-        })
-    else:
-        touch_user(uid)
+        }
+        result = messages.insert_one(doc)
+        doc['_id'] = result.inserted_id
+        return jsonify({'message': msg_dict(doc)})
 
+    touch_user(uid)
+
+    # === LONG-POLLING ===
+    since = request.args.get('since', '')
+    wait = min(int(request.args.get('wait', '0') or 0), 8)
+
+    if since and wait > 0:
+        try:
+            since_ts = float(since)
+        except ValueError:
+            since_ts = 0
+        rows = long_poll_query(uid, since_ts, wait)
+        return jsonify({'messages': [msg_dict(m) for m in rows]})
+
+    # Full fetch
     now = time.time()
     query = {'user_id': uid,
              '$or': [{'expires_at': None}, {'expires_at': {'$gt': now}}]}
     rows = list(messages.find(query).sort('created_at', 1))
-    return jsonify([msg_dict(m) for m in rows])
+    return jsonify({'messages': [msg_dict(m) for m in rows]})
 
 
 # ==========================================
-#   ✏️ EDIT MESSAGE (user + admin)
+#   ✏️ EDIT MESSAGE
 # ==========================================
 @app.route('/api/messages/<mid>', methods=['PATCH'])
 def edit_message(mid):
@@ -290,7 +337,7 @@ def edit_message(mid):
 
 
 # ==========================================
-#   🗑️ DELETE MESSAGE (user's own)
+#   🗑️ DELETE MESSAGE (user own)
 # ==========================================
 @app.route('/api/messages/<mid>', methods=['DELETE'])
 def user_delete_message(mid):
@@ -362,24 +409,37 @@ def admin_messages(uid):
         if not text:
             return jsonify({'error': 'empty'}), 400
         now = time.time()
-        messages.insert_one({
+        doc = {
             'user_id': uid, 'sender': 'admin', 'text': text,
             'is_onetime': onetime, 'created_at': now,
             'expires_at': (now + 10) if onetime else None,
             'reply_to': build_reply_to(reply_id),
             'edited': False, 'edited_at': None
-        })
+        }
+        result = messages.insert_one(doc)
+        doc['_id'] = result.inserted_id
+        return jsonify({'message': msg_dict(doc)})
 
+    # === LONG-POLLING ===
+    since = request.args.get('since', '')
+    wait = min(int(request.args.get('wait', '0') or 0), 8)
+
+    if since and wait > 0:
+        try:
+            since_ts = float(since)
+        except ValueError:
+            since_ts = 0
+        rows = long_poll_query(uid, since_ts, wait)
+        return jsonify({'messages': [msg_dict(m) for m in rows]})
+
+    # Full fetch
     now = time.time()
     query = {'user_id': uid,
              '$or': [{'expires_at': None}, {'expires_at': {'$gt': now}}]}
     rows = list(messages.find(query).sort('created_at', 1))
-    return jsonify([msg_dict(m) for m in rows])
+    return jsonify({'messages': [msg_dict(m) for m in rows]})
 
 
-# ==========================================
-#   🗑️ ADMIN DELETE
-# ==========================================
 @app.route('/api/admin/messages/<mid>', methods=['DELETE'])
 def admin_delete_message(mid):
     if not admin_ok():
