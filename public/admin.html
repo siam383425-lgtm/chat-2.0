@@ -20,19 +20,10 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
     radial-gradient(circle at 85% 75%, rgba(236,72,153,0.25), transparent 55%),
     linear-gradient(135deg,#0f0c29 0%,#1a1538 50%,#1e1b3a 100%);
 }
-@media (min-width:900px) and (prefers-reduced-motion:no-preference) {
-  .blob { position:absolute; border-radius:50%; filter:blur(60px); opacity:0.5; will-change:transform; pointer-events:none; }
-  .blob-1 { width:480px;height:480px;background:#6366f1;top:-120px;left:-100px;animation:f1 24s ease-in-out infinite; }
-  .blob-2 { width:440px;height:440px;background:#ec4899;bottom:-160px;right:-100px;animation:f2 28s ease-in-out infinite; }
-  @keyframes f1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(70px,80px)} }
-  @keyframes f2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-80px,-60px)} }
-}
 .hidden { display:none !important; }
 .emoji { display:inline-block; width:1.1em; height:1.1em; vertical-align:-0.2em; object-fit:contain; content-visibility:auto; }
-
 .layout { display:flex; height:100vh; height:100dvh; padding:18px; gap:18px; }
 
-/* ===== USERS PANEL ===== */
 .users-panel { width:340px; background:rgba(255,255,255,0.06); backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); border:1px solid rgba(255,255,255,0.12); border-radius:24px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); contain:layout style paint; }
 .users-header { padding:24px 22px 12px; flex-shrink:0; }
 .users-header h1 { font-family:var(--font-display); font-size:22px; font-weight:800; background:linear-gradient(135deg,#fff,#c7b8ff 60%,#ffb3d9); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:-0.6px; display:flex; align-items:center; gap:10px; }
@@ -43,23 +34,18 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 .user-list::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:10px; }
 
 .user-item { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; cursor:pointer; transition:background .15s ease,border-color .15s ease; margin-bottom:4px; border:1px solid transparent; position:relative; }
-.user-item:active { background:rgba(255,255,255,0.08); }
-@media (hover:hover) {
-  .user-item:hover { background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.08); }
-}
 .user-item.active { background:rgba(139,92,246,0.18); border-color:rgba(139,92,246,0.35); }
-
 .u-avatar { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; font-size:14px; font-family:var(--font-display); background:linear-gradient(135deg,var(--a1),var(--a2)); flex-shrink:0; box-shadow:0 4px 14px rgba(99,102,241,0.4); letter-spacing:0.3px; position:relative; }
 .u-avatar.online::after { content:''; position:absolute; bottom:0; right:0; width:12px; height:12px; border-radius:50%; background:#22c55e; border:2px solid rgba(26,21,56,0.9); box-shadow:0 0 6px rgba(34,197,94,0.8); }
 .u-info { flex:1; min-width:0; }
 .u-name { font-weight:600; font-size:14px; color:#fff; margin-bottom:3px; display:flex; align-items:center; gap:6px; }
 .u-status { font-size:10px; padding:1px 6px; border-radius:6px; background:rgba(34,197,94,0.2); color:#4ade80; font-weight:600; }
 .u-status.offline { background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.4); }
+.u-status.typing { background:rgba(139,92,246,0.25); color:#c7b8ff; }
 .u-preview { font-size:12.5px; color:rgba(255,255,255,0.45); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .u-meta { font-size:10.5px; color:rgba(255,255,255,0.35); margin-top:2px; display:flex; align-items:center; gap:4px; }
 .u-badge { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; border-radius:10px; display:grid; place-items:center; padding:0 7px; box-shadow:0 3px 10px rgba(99,102,241,0.5); flex-shrink:0; }
 
-/* ===== CHAT PANEL ===== */
 .chat-panel { flex:1; background:rgba(255,255,255,0.06); backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); border:1px solid rgba(255,255,255,0.12); border-radius:24px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); contain:layout style paint; }
 
 .chat-header { padding:16px 24px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:14px; background:rgba(255,255,255,0.03); flex-shrink:0; }
@@ -67,14 +53,13 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 .chat-header h2 { font-family:var(--font-display); font-size:16px; font-weight:700; color:#fff; display:flex; align-items:center; gap:8px; }
 .chat-header .placeholder { color:rgba(255,255,255,0.4); font-size:14px; }
 .chat-header .hint { font-size:11.5px; color:rgba(255,255,255,0.45); margin-top:2px; }
+.chat-header .hint.typing { color:#c7b8ff; font-weight:600; }
 .chat-avatar { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#fff; font-size:14px; font-family:var(--font-display); background:linear-gradient(135deg,var(--a1),var(--a2)); box-shadow:0 4px 14px rgba(99,102,241,0.4); flex-shrink:0; position:relative; }
 .chat-avatar.online::after { content:''; position:absolute; bottom:0; right:0; width:11px; height:11px; border-radius:50%; background:#22c55e; border:2px solid rgba(26,21,56,0.9); }
 
 .header-actions { display:flex; gap:8px; flex-shrink:0; }
 .hdr-btn { width:36px; height:36px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.06); color:#fff; cursor:pointer; display:grid; place-items:center; font-size:15px; transition:background .15s ease; }
-.hdr-btn:active { background:rgba(255,255,255,0.15); }
 .hdr-btn.danger { color:#f87171; }
-.hdr-btn.danger:active { background:rgba(220,38,38,0.25); }
 
 .messages { flex:1; overflow-y:auto; padding:24px 26px; display:flex; flex-direction:column; gap:12px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; contain:layout style paint; }
 .messages::-webkit-scrollbar { width:6px; }
@@ -87,15 +72,13 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 .msg.in { align-self:flex-start; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.18); color:#fff; border-bottom-left-radius:8px; }
 .msg.out { align-self:flex-end; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; border-bottom-right-radius:8px; box-shadow:0 4px 14px rgba(99,102,241,0.35); }
 
-/* ✨ Message grouping */
 .msg.same-sender { margin-top:-6px; }
 .msg.same-sender.in { border-top-left-radius:10px; }
 .msg.same-sender.out { border-top-right-radius:10px; }
 
-/* ✨ Delivery status (admin side) */
-.msg.out.sending { opacity:0.65; }
+.msg.out .msg-time::after { content:' ✓'; opacity:0.6; }
+.msg.out.read .msg-time::after { content:' ✓✓'; color:#a5b4fc; opacity:1; }
 .msg.out.sending .msg-time::after { content:' ◌'; animation:spin 1s linear infinite; }
-.msg.out:not(.sending) .msg-time::after { content:' ✓'; opacity:0.7; }
 .msg.out.failed .msg-time::after { content:' ✕'; color:#fca5a5; opacity:1; }
 @keyframes spin { to { transform:rotate(360deg); } }
 
@@ -122,12 +105,17 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 
 .empty { align-self:center; color:rgba(255,255,255,0.4); font-size:13.5px; padding:40px; text-align:center; }
 
-.action-menu { position:fixed; background:rgba(35,25,70,0.96); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.15); border-radius:14px; padding:4px; z-index:200; box-shadow:0 10px 30px rgba(0,0,0,0.5); min-width:160px; animation:menuIn .15s ease; }
-@keyframes menuIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+.typing-indicator { align-self:flex-start; display:flex; align-items:center; gap:8px; padding:10px 14px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); border-radius:18px; border-bottom-left-radius:6px; font-size:13px; color:rgba(255,255,255,0.6); animation:msgIn .2s ease; }
+.typing-dots { display:flex; gap:4px; }
+.typing-dots span { width:6px; height:6px; background:rgba(255,255,255,0.6); border-radius:50%; animation:bounce 1.4s infinite; }
+.typing-dots span:nth-child(2) { animation-delay:0.2s; }
+.typing-dots span:nth-child(3) { animation-delay:0.4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-5px);opacity:1} }
+
+.action-menu { position:fixed; background:rgba(35,25,70,0.96); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.15); border-radius:14px; padding:4px; z-index:200; box-shadow:0 10px 30px rgba(0,0,0,0.5); min-width:160px; }
 .action-menu button { display:flex; align-items:center; gap:10px; width:100%; padding:11px 14px; text-align:left; background:transparent; border:none; color:#fff; font-size:14px; cursor:pointer; border-radius:9px; font-family:var(--font-body); }
 .action-menu button:active, .action-menu button:hover { background:rgba(139,92,246,0.25); }
 .action-menu button.danger { color:#f87171; }
-.action-menu button.danger:active { background:rgba(220,38,38,0.2); }
 .action-menu .menu-icon { font-size:16px; }
 
 .reply-bar { display:flex; align-items:center; gap:10px; padding:10px 16px; background:rgba(139,92,246,0.12); border-top:1px solid rgba(139,92,246,0.25); flex-shrink:0; }
@@ -138,20 +126,16 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 .reply-bar-close { width:30px; height:30px; border-radius:8px; border:none; background:rgba(255,255,255,0.1); color:#fff; cursor:pointer; font-size:14px; flex-shrink:0; }
 
 .input-area { padding:18px 22px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.03); flex-shrink:0; }
-.input-area input { flex:1; padding:15px 20px; border-radius:26px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.08); font-size:14.5px; font-family:var(--font-body); color:#fff; outline:none; transition:border-color .2s ease,box-shadow .2s ease; min-width:0; }
+.input-area input { flex:1; padding:15px 20px; border-radius:26px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.08); font-size:14.5px; font-family:var(--font-body); color:#fff; outline:none; min-width:0; }
 .input-area input::placeholder { color:rgba(255,255,255,0.35); }
 .input-area input:focus { border-color:rgba(139,92,246,0.6); box-shadow:0 0 0 4px rgba(139,92,246,0.12); }
-.send-btn { width:50px; height:50px; border-radius:50%; border:none; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; cursor:pointer; display:grid; place-items:center; box-shadow:0 6px 20px rgba(99,102,241,0.55),inset 0 1px 0 rgba(255,255,255,0.3); transition:transform .15s ease; flex-shrink:0; }
+.send-btn { width:50px; height:50px; border-radius:50%; border:none; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; cursor:pointer; display:grid; place-items:center; box-shadow:0 6px 20px rgba(99,102,241,0.55); flex-shrink:0; }
 .send-btn:active { transform:scale(0.92); }
 .send-btn .emoji { width:22px; height:22px; filter:brightness(0) invert(1); }
-
 .back-btn { display:none; }
 
-/* ===== INFO DRAWER ===== */
-.drawer-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); z-index:300; display:flex; justify-content:flex-end; animation:fadeIn .2s ease; }
-@keyframes fadeIn { from{opacity:0} to{opacity:1} }
-.drawer { width:380px; max-width:92vw; height:100%; background:rgba(26,21,56,0.96); backdrop-filter:blur(30px) saturate(180%); -webkit-backdrop-filter:blur(30px) saturate(180%); border-left:1px solid rgba(255,255,255,0.15); padding:26px 22px; overflow-y:auto; animation:slideIn .3s cubic-bezier(0.34,1.56,0.64,1); box-shadow:-20px 0 60px rgba(0,0,0,0.5); }
-@keyframes slideIn { from{transform:translateX(100%)} to{transform:translateX(0)} }
+.drawer-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); z-index:300; display:flex; justify-content:flex-end; }
+.drawer { width:380px; max-width:92vw; height:100%; background:rgba(26,21,56,0.96); backdrop-filter:blur(30px); border-left:1px solid rgba(255,255,255,0.15); padding:26px 22px; overflow-y:auto; box-shadow:-20px 0 60px rgba(0,0,0,0.5); }
 .drawer h2 { font-family:var(--font-display); font-size:20px; margin-bottom:6px; background:linear-gradient(135deg,#fff,#c7b8ff); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 .drawer .subtitle { font-size:12.5px; color:rgba(255,255,255,0.5); margin-bottom:24px; }
 .drawer-close { position:absolute; top:18px; right:18px; width:34px; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:#fff; cursor:pointer; font-size:15px; }
@@ -163,26 +147,23 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 .info-label { font-size:13px; color:rgba(255,255,255,0.55); flex-shrink:0; }
 .info-value { font-size:13px; color:#fff; text-align:right; word-break:break-word; font-weight:500; }
 .info-value.mono { font-family:'Courier New',monospace; font-size:12px; color:#c7b8ff; }
+.info-value a { color:#818cf8; text-decoration:none; }
 
-.toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(35,25,70,0.95); backdrop-filter:blur(20px); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; z-index:999; box-shadow:0 10px 30px rgba(0,0,0,0.5); animation:toastIn .3s ease; max-width:90%; text-align:center; }
-@keyframes toastIn { from{opacity:0;transform:translate(-50%,20px)} to{opacity:1;transform:translate(-50%,0)} }
+.toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(35,25,70,0.95); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; z-index:999; box-shadow:0 10px 30px rgba(0,0,0,0.5); max-width:90%; text-align:center; }
 .toast.error { background:rgba(220,38,38,0.95); }
 .toast.success { background:rgba(22,163,74,0.95); }
 
-.confirm-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; z-index:250; padding:20px; animation:fadeIn .2s ease; }
-.confirm-card { background:rgba(35,25,70,0.96); backdrop-filter:blur(30px) saturate(180%); -webkit-backdrop-filter:blur(30px) saturate(180%); border:1px solid rgba(255,255,255,0.2); border-radius:22px; padding:28px 24px 22px; width:320px; max-width:100%; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.2); animation:modalIn .3s cubic-bezier(0.34,1.56,0.64,1); }
-@keyframes modalIn { from{opacity:0;transform:scale(0.92) translateY(16px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.confirm-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); display:flex; align-items:center; justify-content:center; z-index:250; padding:20px; }
+.confirm-card { background:rgba(35,25,70,0.96); backdrop-filter:blur(30px); border:1px solid rgba(255,255,255,0.2); border-radius:22px; padding:28px 24px 22px; width:320px; max-width:100%; text-align:center; }
 .confirm-card h3 { font-family:var(--font-display); font-size:18px; color:#fff; margin-bottom:10px; }
 .confirm-card p { font-size:14px; color:rgba(255,255,255,0.7); margin-bottom:22px; line-height:1.5; }
 .confirm-actions { display:flex; gap:10px; }
-.confirm-actions button { flex:1; padding:12px; border-radius:12px; border:1px solid transparent; font-size:14px; font-weight:700; font-family:var(--font-display); cursor:pointer; }
-.confirm-actions .btn-cancel { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:rgba(255,255,255,0.8); }
-.confirm-actions .btn-danger { background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; box-shadow:0 6px 20px rgba(220,38,38,0.5); }
+.confirm-actions button { flex:1; padding:12px; border-radius:12px; border:none; font-size:14px; font-weight:700; font-family:var(--font-display); cursor:pointer; }
+.confirm-actions .btn-cancel { background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.8); }
+.confirm-actions .btn-danger { background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; }
 
-/* ===== MOBILE OPTIMIZED ===== */
 @media (max-width:800px) {
   .users-panel, .chat-panel { backdrop-filter:blur(10px) saturate(140%); -webkit-backdrop-filter:blur(10px) saturate(140%); }
-  .msg.in, .input-area input { backdrop-filter:none; -webkit-backdrop-filter:none; }
   .layout { padding:0; gap:0; }
   .users-panel, .chat-panel { border-radius:0; border:none; height:100dvh; }
   .users-panel { width:100%; position:fixed; inset:0; z-index:10; }
@@ -200,24 +181,16 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
   .back-btn { display:grid !important; width:38px; height:38px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:#fff; font-size:16px; cursor:pointer; place-items:center; flex-shrink:0; }
   .hdr-btn { width:34px; height:34px; font-size:14px; }
   .drawer { width:100%; max-width:100%; }
-  .blob { display:none; }
 }
 @supports (padding:max(0px)) {
   .input-area { padding-bottom:max(12px,env(safe-area-inset-bottom)); }
-  .users-header { padding-top:max(18px,env(safe-area-inset-top)); }
-}
-@media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
-  .msg.animate, .action-menu, .drawer, .confirm-card { animation:none; }
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  .users-panel, .chat-panel, .action-menu, .drawer, .confirm-card, .toast { background:rgba(26,21,56,0.92); }
+  .users-header { padding-top:max(18px,env(safe-area-inset-safe-top)); }
 }
 </style>
 </head>
 <body>
 
-<div class="aurora"><div class="blob blob-1"></div><div class="blob blob-2"></div></div>
+<div class="aurora"></div>
 
 <div class="layout">
   <aside class="users-panel" id="usersPanel">
@@ -257,9 +230,6 @@ body { height:100vh; height:100dvh; background:#0a0616; overflow:hidden; color:#
 </div>
 
 <script>
-/* ============================================================
-   🔐 PIN
-   ============================================================ */
 const ADMIN_PIN = localStorage.getItem('admin_pin') || '';
 const headers = (extra = {}) => ({
   ...(ADMIN_PIN ? { 'X-Admin-Pin': ADMIN_PIN } : {}),
@@ -275,7 +245,6 @@ document.addEventListener('keydown', async e => {
   }
 });
 
-/* ===== STATE ===== */
 let selectedUid = null;
 let selectedName = '';
 let selectedUser = null;
@@ -288,11 +257,13 @@ let isBulkLoad = true;
 let replyTo = null;
 let editingId = null;
 let countdownTimer = null;
+let typingSendTimer = null;
+let userTyping = false;
+let typingIndicatorEl = null;
 
 const isMobile = () => window.innerWidth <= 800;
 const usersPanel = document.getElementById('usersPanel');
 
-/* ===== HELPERS ===== */
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, ch =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -337,9 +308,7 @@ function timeAgo(ts) {
   return Math.floor(diff/86400) + 'd ago';
 }
 
-/* ============================================================
-   👥 LOAD USERS
-   ============================================================ */
+/* ===== LOAD USERS ===== */
 async function loadUsers() {
   const res = await fetch('/api/admin/users', { headers: headers() });
   if (res.status === 401) {
@@ -354,7 +323,6 @@ async function loadUsers() {
   document.getElementById('userCount').textContent =
     users.length + ' total user' + (users.length === 1 ? '' : 's');
 
-  // Refresh selectedUser with latest data
   if (selectedUid) {
     selectedUser = users.find(u => u.id === selectedUid) || selectedUser;
   }
@@ -377,12 +345,21 @@ async function loadUsers() {
     const location = [geo.city, geo.country].filter(Boolean).join(', ') || 'Unknown';
     const deviceLabel = [device.browser, device.os].filter(Boolean).join(' · ') || 'Unknown';
 
+    let statusHtml = '';
+    if (u.typing) {
+      statusHtml = '<span class="u-status typing">typing...</span>';
+    } else if (u.online) {
+      statusHtml = '<span class="u-status">online</span>';
+    } else {
+      statusHtml = `<span class="u-status offline">${timeAgo(u.last_seen)}</span>`;
+    }
+
     el.innerHTML = `
       <div class="u-avatar ${u.online ? 'online' : ''}">${initial}</div>
       <div class="u-info">
         <div class="u-name">
           ${escapeHtml(u.name)}
-          <span class="u-status ${u.online ? '' : 'offline'}">${u.online ? 'online' : timeAgo(u.last_seen)}</span>
+          ${statusHtml}
         </div>
         <div class="u-preview">${escapeHtml(u.last_msg || 'No messages yet')}</div>
         <div class="u-meta">
@@ -396,9 +373,7 @@ async function loadUsers() {
   });
 }
 
-/* ============================================================
-   👤 SELECT USER
-   ============================================================ */
+/* ===== SELECT USER ===== */
 function selectUser(uid, name) {
   selectedUid = uid;
   selectedName = name;
@@ -409,6 +384,7 @@ function selectUser(uid, name) {
   replyTo = null;
   clearReply();
   stopMsgPoll();
+  updateTypingIndicator(false);
 
   if (isMobile()) usersPanel.classList.add('hide-mobile');
 
@@ -419,7 +395,7 @@ function selectUser(uid, name) {
     <div class="chat-avatar ${isOnline ? 'online' : ''}">${name.substring(0,2).toUpperCase()}</div>
     <div class="chat-header-info">
       <h2>${escapeHtml(name)}</h2>
-      <div class="hint">${isOnline ? '● Online now' : 'Last seen ' + timeAgo(selectedUser?.last_seen)}</div>
+      <div class="hint" id="chatHint">${isOnline ? '● Online now' : 'Last seen ' + timeAgo(selectedUser?.last_seen)}</div>
     </div>
     <div class="header-actions">
       <button class="hdr-btn" id="infoBtn" title="User info">ℹ️</button>
@@ -435,6 +411,7 @@ function selectUser(uid, name) {
     selectedUser = null;
     clearReply();
     stopMsgPoll();
+    updateTypingIndicator(false);
   });
 
   document.getElementById('infoBtn').addEventListener('click', showUserInfo);
@@ -447,17 +424,17 @@ function selectUser(uid, name) {
   loadUsers();
 }
 
-/* ============================================================
-   ⚡ LONG-POLLING MESSAGES
-   ============================================================ */
+/* ===== LONG-POLLING MESSAGES ===== */
 function getLastTimestamp() {
   let max = 0;
   for (const msg of messagesMap.values()) {
     if (msg.id.startsWith('tmp-')) continue;
     const t = msg.created_at || 0;
     const e = msg.edited_at || 0;
+    const r = msg.read_at || 0;
     if (t > max) max = t;
     if (e > max) max = e;
+    if (r > max) max = r;
   }
   return max;
 }
@@ -472,12 +449,8 @@ async function startMsgPoll() {
     : `/api/admin/messages/${selectedUid}`;
 
   msgPollAbort = new AbortController();
-
   try {
-    const res = await fetch(url, {
-      headers: headers(),
-      signal: msgPollAbort.signal
-    });
+    const res = await fetch(url, { headers: headers(), signal: msgPollAbort.signal });
 
     if (res.status === 401) {
       localStorage.removeItem('admin_pin');
@@ -488,7 +461,6 @@ async function startMsgPoll() {
 
     const data = await res.json();
     const msgs = data.messages || [];
-
     msgs.forEach(processMessage);
     isBulkLoad = false;
 
@@ -511,18 +483,61 @@ function stopMsgPoll() {
   if (msgPollAbort) { try { msgPollAbort.abort(); } catch {} msgPollAbort = null; }
 }
 
+/* ===== TYPING INDICATOR ===== */
+function updateTypingIndicator(isTyping) {
+  userTyping = isTyping;
+  const box = document.getElementById('messages');
+  const hint = document.getElementById('chatHint');
+
+  if (isTyping) {
+    if (hint) {
+      hint.textContent = 'typing...';
+      hint.classList.add('typing');
+    }
+    if (!typingIndicatorEl) {
+      typingIndicatorEl = document.createElement('div');
+      typingIndicatorEl.className = 'typing-indicator';
+      typingIndicatorEl.innerHTML = `
+        <span>${escapeHtml(selectedName)} typing</span>
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      `;
+      box.appendChild(typingIndicatorEl);
+      box.scrollTop = box.scrollHeight;
+    }
+  } else {
+    if (hint && selectedUser) {
+      hint.textContent = selectedUser.online ? '● Online now' : 'Last seen ' + timeAgo(selectedUser.last_seen);
+      hint.classList.remove('typing');
+    }
+    if (typingIndicatorEl) {
+      typingIndicatorEl.remove();
+      typingIndicatorEl = null;
+    }
+  }
+}
+
+/* ===== SEND TYPING ===== */
+function sendTyping() {
+  if (!selectedUid || typingSendTimer) return;
+  fetch(`/api/admin/typing/${selectedUid}`, {
+    method: 'POST',
+    headers: headers()
+  }).catch(() => {});
+  typingSendTimer = setTimeout(() => { typingSendTimer = null; }, 2000);
+}
+
 /* ===== PROCESS MESSAGE ===== */
 function processMessage(m) {
   const prev = rendered.get(m.id);
   if (prev) {
-    if (prev.text !== m.text || prev.edited !== m.edited) {
+    const readChanged = !!prev.read !== !!m.read_at;
+    if (prev.text !== m.text || prev.edited !== m.edited || readChanged) {
       updateMessageText(m);
-      rendered.set(m.id, { text: m.text, edited: m.edited });
+      rendered.set(m.id, { text: m.text, edited: m.edited, read: !!m.read_at });
     }
     return false;
   }
 
-  // Match temp optimistic message
   let tempId = null;
   for (const [id, msg] of messagesMap) {
     if (id.startsWith('tmp-') && msg.text === m.text && msg.sender === m.sender &&
@@ -538,19 +553,17 @@ function processMessage(m) {
       messagesMap.delete(tempId);
       rendered.delete(tempId);
       messagesMap.set(m.id, m);
-      rendered.set(m.id, { text: m.text, edited: m.edited });
+      rendered.set(m.id, { text: m.text, edited: m.edited, read: !!m.read_at });
 
       tempEl.dataset.id = m.id;
       tempEl.classList.remove('sending', 'failed');
       buildMessageContent(tempEl, m);
-
-      const box = document.getElementById('messages');
-      box.scrollTop = box.scrollHeight;
+      if (m.read_at) tempEl.classList.add('read');
       return true;
     }
   }
 
-  rendered.set(m.id, { text: m.text, edited: m.edited });
+  rendered.set(m.id, { text: m.text, edited: m.edited, read: !!m.read_at });
   messagesMap.set(m.id, m);
   renderMessage(m);
   return true;
@@ -560,7 +573,6 @@ function renderMessage(m) {
   const box = document.getElementById('messages');
   box.querySelectorAll('.empty').forEach(e => e.remove());
 
-  // Detect same-sender grouping
   const lastEl = box.lastElementChild;
   let sameSender = false;
   if (lastEl && lastEl.classList && lastEl.classList.contains('msg')) {
@@ -575,7 +587,8 @@ function renderMessage(m) {
   const el = document.createElement('div');
   el.className = 'msg ' + (m.sender === 'admin' ? 'out' : 'in') +
                   (isBulkLoad ? '' : ' animate') +
-                  (sameSender ? ' same-sender' : '');
+                  (sameSender ? ' same-sender' : '') +
+                  (m.read_at ? ' read' : '');
   el.dataset.id = m.id;
   buildMessageContent(el, m);
   box.appendChild(el);
@@ -584,7 +597,6 @@ function renderMessage(m) {
 
 function buildMessageContent(el, m, customText) {
   el.innerHTML = '';
-
   if (m.reply_to) {
     const q = document.createElement('div');
     q.className = 'msg-quote';
@@ -622,11 +634,11 @@ function updateMessageText(m) {
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
   if (!el || el.classList.contains('editing')) return;
   buildMessageContent(el, m);
+  if (m.read_at) el.classList.add('read');
+  else el.classList.remove('read');
 }
 
-/* ============================================================
-   👆 EVENT DELEGATION
-   ============================================================ */
+/* ===== EVENT DELEGATION ===== */
 const messagesBox = document.getElementById('messages');
 let touchTimer = null, touchStartPos = null;
 
@@ -661,12 +673,6 @@ messagesBox.addEventListener('touchend', () => {
   touchStartPos = null;
 }, { passive: true });
 
-messagesBox.addEventListener('touchcancel', () => {
-  clearTimeout(touchTimer);
-  if (touchStartPos) touchStartPos.el.classList.remove('pressing');
-  touchStartPos = null;
-}, { passive: true });
-
 messagesBox.addEventListener('contextmenu', e => {
   const msgEl = e.target.closest('.msg');
   if (!msgEl || msgEl.classList.contains('editing')) return;
@@ -677,7 +683,6 @@ messagesBox.addEventListener('contextmenu', e => {
   if (m) showActionMenu(e.clientX, e.clientY, m);
 });
 
-/* ===== ACTION MENU ===== */
 function showActionMenu(x, y, m) {
   document.querySelectorAll('.action-menu').forEach(el => el.remove());
   const isOwn = m.sender === 'admin';
@@ -699,7 +704,6 @@ function showActionMenu(x, y, m) {
   menu.querySelector('[data-a="delete"]').onclick = (e) => { e.stopPropagation(); deleteMessage(m); menu.remove(); };
 
   document.body.appendChild(menu);
-
   setTimeout(() => {
     const handler = (e) => {
       if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('click', handler); }
@@ -708,9 +712,7 @@ function showActionMenu(x, y, m) {
   }, 20);
 }
 
-/* ============================================================
-   ↩ REPLY
-   ============================================================ */
+/* ===== REPLY ===== */
 const replyBar = document.getElementById('replyBar');
 const replyBarAuthor = document.getElementById('replyBarAuthor');
 const replyBarText = document.getElementById('replyBarText');
@@ -725,9 +727,7 @@ function startReply(m) {
 function clearReply() { replyTo = null; replyBar.classList.add('hidden'); }
 document.getElementById('replyBarClose').addEventListener('click', clearReply);
 
-/* ============================================================
-   ✏️ EDIT
-   ============================================================ */
+/* ===== EDIT ===== */
 function startEdit(m) {
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
   if (!el || el.classList.contains('editing')) return;
@@ -754,6 +754,7 @@ function cancelEdit(m) {
   if (!el) return;
   el.classList.remove('editing');
   buildMessageContent(el, m);
+  if (m.read_at) el.classList.add('read');
 }
 
 async function saveEdit(m, newText) {
@@ -768,7 +769,6 @@ async function saveEdit(m, newText) {
     toast(data.error || 'Edit failed', 'error');
     return;
   }
-
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
   if (!el) return;
   el.classList.remove('editing');
@@ -777,23 +777,21 @@ async function saveEdit(m, newText) {
   m.edited = true;
   m.edited_at = Date.now() / 1000;
   messagesMap.set(m.id, m);
-  rendered.set(m.id, { text: newText, edited: true });
+  rendered.set(m.id, { text: newText, edited: true, read: !!m.read_at });
   buildMessageContent(el, m, newText);
+  if (m.read_at) el.classList.add('read');
 
   editingId = null;
   toast('Message edited ✎', 'success');
 }
 
-/* ============================================================
-   🗑️ DELETE
-   ============================================================ */
+/* ===== DELETE ===== */
 async function deleteMessage(m) {
   const ok = await confirmDialog('Delete message?', 'Ei message ta permanently delete hobe.');
   if (!ok) return;
 
   const res = await fetch(`/api/admin/messages/${m.id}`, {
-    method: 'DELETE',
-    headers: headers()
+    method: 'DELETE', headers: headers()
   });
   if (!res.ok) { toast('Delete failed', 'error'); return; }
 
@@ -807,15 +805,11 @@ async function deleteMessage(m) {
 
 async function deleteAllMessages() {
   if (!selectedUid) return;
-  const ok = await confirmDialog(
-    'Delete all messages?',
-    `${selectedName} er shob message delete hobe. Eita undo kora jabe na.`
-  );
+  const ok = await confirmDialog('Delete all messages?', `${selectedName} er shob message delete hobe.`);
   if (!ok) return;
 
   const res = await fetch(`/api/admin/users/${selectedUid}/messages`, {
-    method: 'DELETE',
-    headers: headers()
+    method: 'DELETE', headers: headers()
   });
   if (!res.ok) { toast('Delete failed', 'error'); return; }
 
@@ -830,15 +824,11 @@ async function deleteAllMessages() {
 
 async function deleteUser() {
   if (!selectedUid) return;
-  const ok = await confirmDialog(
-    'Delete user?',
-    `${selectedName} + tader shob message delete hobe. Eita undo kora jabe na.`
-  );
+  const ok = await confirmDialog('Delete user?', `${selectedName} + tader shob message delete hobe.`);
   if (!ok) return;
 
   const res = await fetch(`/api/admin/users/${selectedUid}`, {
-    method: 'DELETE',
-    headers: headers()
+    method: 'DELETE', headers: headers()
   });
   if (!res.ok) { toast('Delete failed', 'error'); return; }
 
@@ -851,8 +841,7 @@ async function deleteUser() {
     <button class="back-btn" id="backBtn" title="Back">←</button>
     <span class="placeholder">← Ekta user select koro chat korote</span>
   `;
-  document.getElementById('messages').innerHTML =
-    '<div class="empty">No user selected</div>';
+  document.getElementById('messages').innerHTML = '<div class="empty">No user selected</div>';
   document.getElementById('inputArea').classList.add('hidden');
   messagesMap.clear();
   rendered.clear();
@@ -860,16 +849,35 @@ async function deleteUser() {
   loadUsers();
 }
 
-/* ============================================================
-   ℹ️ USER INFO DRAWER
-   ============================================================ */
+/* ===== USER INFO DRAWER (with GPS) ===== */
 function showUserInfo() {
   if (!selectedUser) return;
   const u = selectedUser;
   const device = u.device || {};
   const geo = u.geo || {};
+  const gps = u.gps;
   const created = new Date(u.created_at * 1000).toLocaleString();
   const lastSeen = u.last_seen ? new Date(u.last_seen * 1000).toLocaleString() : 'never';
+
+  let gpsHtml = '<div class="info-row"><span class="info-label">GPS</span><span class="info-value">Not available</span></div>';
+  if (gps && gps.lat && gps.lng) {
+    const mapsUrl = `https://www.google.com/maps?q=${gps.lat},${gps.lng}`;
+    const at = gps.at ? new Date(gps.at * 1000).toLocaleString() : '';
+    gpsHtml = `
+      <div class="info-row">
+        <span class="info-label">Coordinates</span>
+        <span class="info-value mono">${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Updated</span>
+        <span class="info-value">${at}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Map</span>
+        <span class="info-value"><a href="${mapsUrl}" target="_blank">Open in Google Maps ↗</a></span>
+      </div>
+    `;
+  }
 
   const drawer = document.createElement('div');
   drawer.className = 'drawer-overlay';
@@ -880,86 +888,39 @@ function showUserInfo() {
       <div class="subtitle">User info & device details</div>
 
       <div class="info-section">
+        <div class="info-section-title">📍 Live GPS</div>
+        ${gpsHtml}
+      </div>
+
+      <div class="info-section">
         <div class="info-section-title">🌐 Network</div>
-        <div class="info-row">
-          <span class="info-label">IP address</span>
-          <span class="info-value mono">${escapeHtml(u.ip || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Country</span>
-          <span class="info-value">${escapeHtml(geo.country || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Region</span>
-          <span class="info-value">${escapeHtml(geo.region || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">City</span>
-          <span class="info-value">${escapeHtml(geo.city || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">ISP</span>
-          <span class="info-value">${escapeHtml(geo.isp || 'Unknown')}</span>
-        </div>
+        <div class="info-row"><span class="info-label">IP address</span><span class="info-value mono">${escapeHtml(u.ip || 'Unknown')}</span></div>
+        <div class="info-row"><span class="info-label">Country</span><span class="info-value">${escapeHtml(geo.country || 'Unknown')}</span></div>
+        <div class="info-row"><span class="info-label">Region</span><span class="info-value">${escapeHtml(geo.region || 'Unknown')}</span></div>
+        <div class="info-row"><span class="info-label">City</span><span class="info-value">${escapeHtml(geo.city || 'Unknown')}</span></div>
+        <div class="info-row"><span class="info-label">ISP</span><span class="info-value">${escapeHtml(geo.isp || 'Unknown')}</span></div>
       </div>
 
       <div class="info-section">
         <div class="info-section-title">📱 Device</div>
-        <div class="info-row">
-          <span class="info-label">Type</span>
-          <span class="info-value">${escapeHtml(device.type || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">OS</span>
-          <span class="info-value">${escapeHtml(device.os || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Browser</span>
-          <span class="info-value">${escapeHtml(device.browser || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Platform</span>
-          <span class="info-value">${escapeHtml(device.platform || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Screen</span>
-          <span class="info-value">${escapeHtml(device.screen || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Language</span>
-          <span class="info-value">${escapeHtml(device.language || 'Unknown')}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Timezone</span>
-          <span class="info-value">${escapeHtml(device.timezone || 'Unknown')}</span>
-        </div>
+        <div class="info-row"><span class="info-label">Type</span><span class="info-value">${escapeHtml(device.type || 'Unknown')}</span></div>
+        <div class="info-row"><span class="info-label">OS</span><span class="info-value">${escapeHtml(device.os || 'Unknown')}</span></div>
+        <div class="info-row"><span class="info-label">Browser</span><span class="info-value">${escapeHtml(device.browser || 'Unknown')}</span></div>
+        <div class="info-row"><span class="info-label">Screen</span><span class="info-value">${escapeHtml(device.screen || 'Unknown')}</span></div>
+        <div class="info-row"><span class="info-label">Language</span><span class="info-value">${escapeHtml(device.language || 'Unknown')}</span></div>
+        <div class="info-row"><span class="info-label">Timezone</span><span class="info-value">${escapeHtml(device.timezone || 'Unknown')}</span></div>
       </div>
 
       <div class="info-section">
         <div class="info-section-title">🕐 Activity</div>
-        <div class="info-row">
-          <span class="info-label">Joined</span>
-          <span class="info-value">${created}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Last seen</span>
-          <span class="info-value">${lastSeen}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Status</span>
-          <span class="info-value" style="color:${u.online ? '#4ade80' : 'rgba(255,255,255,0.6)'}">
-            ${u.online ? '● Online' : '○ Offline'}
-          </span>
-        </div>
+        <div class="info-row"><span class="info-label">Joined</span><span class="info-value">${created}</span></div>
+        <div class="info-row"><span class="info-label">Last seen</span><span class="info-value">${lastSeen}</span></div>
+        <div class="info-row"><span class="info-label">Status</span><span class="info-value" style="color:${u.online ? '#4ade80' : 'rgba(255,255,255,0.6)'}">${u.online ? '● Online' : '○ Offline'}</span></div>
       </div>
 
       <div class="info-section">
         <div class="info-section-title">🖥️ User Agent</div>
-        <div class="info-row">
-          <span class="info-value mono" style="text-align:left; font-size:11px; line-height:1.4">
-            ${escapeHtml(device.ua || 'Unknown')}
-          </span>
-        </div>
+        <div class="info-row"><span class="info-value mono" style="text-align:left; font-size:11px; line-height:1.4">${escapeHtml(device.ua || 'Unknown')}</span></div>
       </div>
     </div>
   `;
@@ -969,9 +930,7 @@ function showUserInfo() {
   drawer.addEventListener('click', e => { if (e.target === drawer) drawer.remove(); });
 }
 
-/* ============================================================
-   🚀 SEND REPLY — OPTIMISTIC UI
-   ============================================================ */
+/* ===== SEND REPLY (optimistic) ===== */
 async function sendReply() {
   if (!selectedUid) return;
   const input = document.getElementById('msgInput');
@@ -982,11 +941,7 @@ async function sendReply() {
   const tempId = 'tmp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
   const now = Date.now() / 1000;
   const tempMsg = {
-    id: tempId,
-    sender: 'admin',
-    text,
-    created_at: now,
-    expires_at: null,
+    id: tempId, sender: 'admin', text, created_at: now, expires_at: null,
     reply_to: replyTo ? {
       id: replyTo.id,
       text: replyTo.text.substring(0, 120),
@@ -999,7 +954,6 @@ async function sendReply() {
   const box = document.getElementById('messages');
   box.querySelectorAll('.empty').forEach(e => e.remove());
 
-  // Check grouping
   const lastEl = box.lastElementChild;
   let sameSender = false;
   if (lastEl && lastEl.classList && lastEl.classList.contains('msg')) {
@@ -1025,7 +979,6 @@ async function sendReply() {
       headers: headers({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(body)
     });
-
     if (res.status === 401) {
       localStorage.removeItem('admin_pin');
       window.location.href = '/';
@@ -1034,15 +987,13 @@ async function sendReply() {
     if (!res.ok) throw new Error('send failed');
 
     const data = await res.json();
-
     if (data.message && !rendered.has(data.message.id)) {
       const tempEl = document.querySelector(`.msg[data-id="${tempId}"]`);
       if (tempEl) {
         messagesMap.delete(tempId);
         rendered.delete(tempId);
         messagesMap.set(data.message.id, data.message);
-        rendered.set(data.message.id, { text: data.message.text, edited: false });
-
+        rendered.set(data.message.id, { text: data.message.text, edited: false, read: false });
         tempEl.dataset.id = data.message.id;
         tempEl.classList.remove('sending');
         buildMessageContent(tempEl, data.message);
@@ -1058,7 +1009,9 @@ async function sendReply() {
 document.getElementById('sendBtn').addEventListener('click', sendReply);
 document.getElementById('msgInput').addEventListener('keypress', e => {
   if (e.key === 'Enter') sendReply();
+  else sendTyping();
 });
+document.getElementById('msgInput').addEventListener('input', sendTyping);
 
 /* ===== COUNTDOWN ===== */
 if (!countdownTimer) {
@@ -1071,13 +1024,11 @@ if (!countdownTimer) {
   }, 1000);
 }
 
-/* ============================================================
-   🔄 USER LIST POLLING
-   ============================================================ */
+/* ===== USER LIST POLLING (also updates typing status) ===== */
 function startUserPoll() {
   if (userPollTimer) return;
   loadUsers();
-  userPollTimer = setInterval(loadUsers, 3000);
+  userPollTimer = setInterval(loadUsers, 2000);
 }
 function stopUserPoll() {
   if (userPollTimer) { clearInterval(userPollTimer); userPollTimer = null; }
@@ -1093,7 +1044,6 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-/* ===== INIT ===== */
 startUserPoll();
 </script>
 </body>
