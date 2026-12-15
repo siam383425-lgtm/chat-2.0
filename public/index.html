@@ -46,6 +46,10 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .name-card input { padding:16px 20px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:16px; font-size:15px; font-family:var(--font-body); color:#fff; outline:none; transition:border-color .2s ease,box-shadow .2s ease; }
 .name-card input::placeholder { color:rgba(255,255,255,0.4); }
 .name-card input:focus { border-color:rgba(139,92,246,0.7); box-shadow:0 0 0 4px rgba(139,92,246,0.15); }
+.name-card input.error { border-color:#dc2626; box-shadow:0 0 0 4px rgba(220,38,38,0.15); }
+.name-error { display:none; padding:10px 14px; background:rgba(220,38,38,0.15); border:1px solid rgba(220,38,38,0.4); border-radius:12px; color:#fca5a5; font-size:13px; font-weight:500; text-align:left; animation:shake .35s; }
+.name-error.show { display:block; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
 .name-card button[type=submit] { padding:16px; border:none; border-radius:16px; font-size:15px; font-weight:700; font-family:var(--font-display); background:linear-gradient(135deg,var(--a1),var(--a2) 60%,var(--a3)); color:#fff; cursor:pointer; box-shadow:0 10px 30px rgba(139,92,246,0.5),inset 0 1px 0 rgba(255,255,255,0.25); transition:transform .2s ease; letter-spacing:0.3px; }
 .name-card button[type=submit]:active { transform:scale(0.98); }
 
@@ -69,12 +73,24 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .messages::-webkit-scrollbar { width:6px; }
 .messages::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.15); border-radius:10px; }
 
-.msg { max-width:74%; padding:13px 18px; border-radius:22px; font-size:14.5px; line-height:1.5; word-wrap:break-word; content-visibility:auto; contain-intrinsic-size:auto 60px; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .15s ease; }
+.msg { max-width:74%; padding:13px 18px; border-radius:22px; font-size:14.5px; line-height:1.5; word-wrap:break-word; content-visibility:auto; contain-intrinsic-size:auto 60px; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .15s ease, opacity .2s ease; }
 .msg.pressing { transform:scale(0.98); opacity:0.9; }
-.msg.animate { animation:msgIn .3s cubic-bezier(0.34,1.56,0.64,1); }
+.msg.animate { animation:msgIn .28s cubic-bezier(0.34,1.56,0.64,1); }
 @keyframes msgIn { from{opacity:0;transform:translateY(8px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
 .msg.in { align-self:flex-start; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.18); color:#fff; border-bottom-left-radius:8px; }
 .msg.out { align-self:flex-end; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; border-bottom-right-radius:8px; box-shadow:0 4px 14px rgba(99,102,241,0.35); }
+
+/* ✨ Message grouping */
+.msg.same-sender { margin-top:-6px; }
+.msg.same-sender.in { border-top-left-radius:10px; }
+.msg.same-sender.out { border-top-right-radius:10px; }
+
+/* ✨ Delivery status */
+.msg.out.sending { opacity:0.65; }
+.msg.out.sending .msg-time::after { content:' ◌'; animation:spin 1s linear infinite; }
+.msg.out:not(.sending) .msg-time::after { content:' ✓'; opacity:0.7; }
+.msg.out.failed .msg-time::after { content:' ✕'; color:#fca5a5; opacity:1; }
+@keyframes spin { to { transform:rotate(360deg); } }
 
 .msg-quote { display:flex; align-items:flex-start; gap:6px; padding:6px 10px; margin-bottom:7px; background:rgba(255,255,255,0.1); border-left:2px solid var(--a2); border-radius:6px; font-size:12px; }
 .msg.out .msg-quote { background:rgba(0,0,0,0.15); border-left-color:#fff; }
@@ -123,12 +139,10 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .send-btn:active { transform:scale(0.92); }
 .send-btn .emoji { width:22px; height:22px; filter:brightness(0) invert(1); }
 
-/* ===== PIN FAB ===== */
 .pin-fab { position:fixed; bottom:28px; right:28px; width:54px; height:54px; border-radius:50%; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.12); cursor:pointer; display:grid; place-items:center; box-shadow:0 10px 40px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.2); transition:transform .2s ease,opacity .2s ease; z-index:50; opacity:0.7; }
 .pin-fab .emoji { width:24px; height:24px; }
 .pin-fab:active { transform:scale(0.92); opacity:1; }
 
-/* ===== PIN MODAL ===== */
 .pin-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.7); display:flex; align-items:center; justify-content:center; z-index:100; animation:fadeIn .2s ease; padding:20px; }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
 .pin-card { background:rgba(255,255,255,0.1); backdrop-filter:blur(24px) saturate(160%); -webkit-backdrop-filter:blur(24px) saturate(160%); border:1px solid rgba(255,255,255,0.2); border-radius:28px; padding:36px 30px 30px; width:340px; max-width:100%; text-align:center; box-shadow:0 40px 100px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.25); animation:modalIn .35s cubic-bezier(0.34,1.56,0.64,1); position:relative; }
@@ -141,7 +155,6 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .pin-card input { width:100%; padding:16px 14px; border:1px solid rgba(255,255,255,0.15); border-radius:14px; font-size:22px; text-align:center; letter-spacing:10px; font-family:'Courier New',monospace; font-weight:600; outline:none; background:rgba(255,255,255,0.08); color:#fff; transition:border-color .2s ease,box-shadow .2s ease; }
 .pin-card input:focus { border-color:rgba(139,92,246,0.7); box-shadow:0 0 0 4px rgba(139,92,246,0.15); }
 .pin-card input.shake { animation:shake .35s; border-color:#dc2626; }
-@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
 .pin-error { font-size:12px; color:#f87171; height:18px; margin:10px 0 14px; font-weight:500; }
 .pin-actions { display:flex; gap:10px; }
 .pin-actions button { flex:1; padding:13px; border-radius:14px; border:1px solid transparent; font-size:14px; font-weight:700; font-family:var(--font-display); cursor:pointer; transition:transform .15s ease; letter-spacing:0.2px; }
@@ -149,13 +162,11 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .pin-actions .btn-submit { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; box-shadow:0 6px 20px rgba(99,102,241,0.5); }
 .pin-actions .btn-cancel { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:rgba(255,255,255,0.8); }
 
-/* ===== TOAST ===== */
 .toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(35,25,70,0.95); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); color:#fff; padding:12px 20px; border-radius:12px; font-size:13.5px; z-index:999; box-shadow:0 10px 30px rgba(0,0,0,0.5); animation:toastIn .3s ease; max-width:90%; text-align:center; }
 @keyframes toastIn { from{opacity:0;transform:translate(-50%,20px)} to{opacity:1;transform:translate(-50%,0)} }
 .toast.error { background:rgba(220,38,38,0.95); }
 .toast.success { background:rgba(22,163,74,0.95); }
 
-/* ===== CONFIRM MODAL ===== */
 .confirm-overlay { position:fixed; inset:0; background:rgba(10,6,22,0.75); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; z-index:250; padding:20px; animation:fadeIn .2s ease; }
 .confirm-card { background:rgba(35,25,70,0.96); backdrop-filter:blur(30px) saturate(180%); -webkit-backdrop-filter:blur(30px) saturate(180%); border:1px solid rgba(255,255,255,0.2); border-radius:22px; padding:28px 24px 22px; width:320px; max-width:100%; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.2); animation:modalIn .3s cubic-bezier(0.34,1.56,0.64,1); }
 .confirm-card h3 { font-family:var(--font-display); font-size:18px; color:#fff; margin-bottom:10px; }
@@ -165,10 +176,10 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 .confirm-actions .btn-cancel { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:rgba(255,255,255,0.8); }
 .confirm-actions .btn-danger { background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; box-shadow:0 6px 20px rgba(220,38,38,0.5); }
 
-/* ===== MOBILE ===== */
+/* ===== MOBILE OPTIMIZED ===== */
 @media (max-width:768px) {
-  .messenger, .name-card { backdrop-filter:blur(12px) saturate(140%); -webkit-backdrop-filter:blur(12px) saturate(140%); }
-  .pin-card { backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%); }
+  .messenger, .name-card { backdrop-filter:blur(10px) saturate(140%); -webkit-backdrop-filter:blur(10px) saturate(140%); }
+  .pin-card { backdrop-filter:blur(14px) saturate(150%); -webkit-backdrop-filter:blur(14px) saturate(150%); }
   .pin-fab { background:rgba(35,25,70,0.75); backdrop-filter:none; -webkit-backdrop-filter:none; }
   body { padding:0; }
   .messenger { border-radius:0; height:100vh; height:100dvh; max-height:none; border:none; }
@@ -190,17 +201,16 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
   .pin-fab .emoji { width:22px; height:22px; }
   .pin-card { padding:28px 22px 24px; border-radius:22px; }
   .confirm-card { padding:24px 20px 18px; }
+  /* Remove heavy animations on mobile */
+  .blob { display:none; }
 }
-
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
   .msg.animate, .pin-card, .pin-overlay, .pin-card input.shake, .action-menu, .confirm-card, .confirm-overlay { animation:none; }
 }
-
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .messenger, .name-card, .pin-card, .action-menu, .confirm-card, .toast { background:rgba(26,21,56,0.92); }
 }
-
 @supports (padding:max(0px)) {
   .input-area { padding-bottom:max(12px,env(safe-area-inset-bottom)); }
 }
@@ -210,7 +220,6 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 
 <div class="aurora"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
 
-<!-- ===== NAME SCREEN ===== -->
 <div id="nameScreen" class="screen">
   <div class="name-card">
     <div class="logo-wrap" id="logo">
@@ -220,12 +229,12 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
     <p>Tumi ke? Name dao, chat start koro</p>
     <form id="nameForm">
       <input type="text" id="nameInput" placeholder="Tomar name" maxlength="40" required autocomplete="off">
+      <div class="name-error" id="nameError"></div>
       <button type="submit">Start Chat →</button>
     </form>
   </div>
 </div>
 
-<!-- ===== CHAT SCREEN ===== -->
 <div id="chatScreen" class="screen hidden">
   <div class="messenger">
     <header class="chat-header">
@@ -264,12 +273,10 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
   </div>
 </div>
 
-<!-- ===== PIN FAB ===== -->
 <button class="pin-fab" id="pinFab" title="Admin">
   <img class="emoji" src="https://emojicdn.elk.sh/🔐?style=apple" alt="🔐" loading="eager">
 </button>
 
-<!-- ===== PIN MODAL ===== -->
 <div class="pin-overlay hidden" id="pinOverlay">
   <div class="pin-card">
     <div class="pin-icon">
@@ -287,22 +294,13 @@ body { min-height:100vh; display:flex; align-items:center; justify-content:cente
 </div>
 
 <script>
-/* ============================================================
-   STATE
-   ============================================================ */
-const state = {
-  user: null,
-  oneTime: false,
-  replyTo: null,
-  editingId: null
-};
+const state = { user:null, oneTime:false, replyTo:null, editingId:null };
 const messagesMap = new Map();
 const rendered = new Map();
 let isBulkLoad = true;
+let pollAbort = null;
+let countdownTimer = null;
 
-/* ============================================================
-   HELPERS
-   ============================================================ */
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, ch =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -331,7 +329,6 @@ function confirmDialog(title, message) {
       </div>
     `;
     document.body.appendChild(overlay);
-
     const close = (val) => { overlay.remove(); resolve(val); };
     overlay.querySelector('#cc-cancel').onclick = () => close(false);
     overlay.querySelector('#cc-confirm').onclick = () => close(true);
@@ -350,9 +347,7 @@ function collectDevice() {
   };
 }
 
-/* ============================================================
-   🔐 PIN — localStorage + cookie backup
-   ============================================================ */
+/* ===== PIN ===== */
 const pinFab = document.getElementById('pinFab');
 const pinOverlay = document.getElementById('pinOverlay');
 const pinInput = document.getElementById('pinInput');
@@ -360,14 +355,8 @@ const pinError = document.getElementById('pinError');
 const pinSubmit = document.getElementById('pinSubmit');
 const pinCancel = document.getElementById('pinCancel');
 
-function openPin() {
-  pinOverlay.classList.remove('hidden');
-  pinInput.value = '';
-  pinError.textContent = '';
-  setTimeout(() => pinInput.focus(), 120);
-}
+function openPin() { pinOverlay.classList.remove('hidden'); pinInput.value=''; pinError.textContent=''; setTimeout(()=>pinInput.focus(),120); }
 function closePin() { pinOverlay.classList.add('hidden'); }
-
 pinFab.addEventListener('click', openPin);
 pinCancel.addEventListener('click', closePin);
 pinOverlay.addEventListener('click', e => { if (e.target === pinOverlay) closePin(); });
@@ -375,40 +364,27 @@ pinOverlay.addEventListener('click', e => { if (e.target === pinOverlay) closePi
 async function submitPin() {
   const pin = pinInput.value.trim();
   if (!pin) return;
-  pinSubmit.disabled = true;
-  pinSubmit.textContent = '...';
+  pinSubmit.disabled = true; pinSubmit.textContent = '...';
   try {
     const res = await fetch('/api/verify-pin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pin })
     });
-    if (res.ok) {
-      // ✅ Save to localStorage (survives reloads)
-      localStorage.setItem('admin_pin', pin);
-      window.location.href = '/admin';
-    } else {
+    if (res.ok) { localStorage.setItem('admin_pin', pin); window.location.href = '/admin'; }
+    else {
       pinError.textContent = '❌ Wrong PIN!';
-      pinInput.classList.add('shake');
-      pinInput.value = '';
+      pinInput.classList.add('shake'); pinInput.value = '';
       setTimeout(() => pinInput.classList.remove('shake'), 400);
     }
-  } catch {
-    pinError.textContent = 'Connection error';
-  } finally {
-    pinSubmit.disabled = false;
-    pinSubmit.textContent = 'Enter';
-    pinInput.focus();
-  }
+  } catch { pinError.textContent = 'Connection error'; }
+  finally { pinSubmit.disabled = false; pinSubmit.textContent = 'Enter'; pinInput.focus(); }
 }
 pinSubmit.addEventListener('click', submitPin);
 pinInput.addEventListener('keypress', e => { if (e.key === 'Enter') submitPin(); });
 
 let keyBuf = '';
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
-    e.preventDefault(); openPin(); return;
-  }
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); openPin(); return; }
   const tag = (e.target.tagName || '').toUpperCase();
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   if (e.key.length === 1) {
@@ -418,48 +394,100 @@ document.addEventListener('keydown', e => {
 });
 
 /* ============================================================
-   🔄 SMART POLLING
+   ⚡ LONG-POLLING — instant receive
    ============================================================ */
-let pollTimer = null, countdownTimer = null;
-function startPolling() {
-  if (pollTimer) return;
-  poll();
-  pollTimer = setInterval(poll, 2000);
+function getLastTimestamp() {
+  let max = 0;
+  for (const msg of messagesMap.values()) {
+    if (msg.id.startsWith('tmp-')) continue;
+    const t = msg.created_at || 0;
+    const e = msg.edited_at || 0;
+    if (t > max) max = t;
+    if (e > max) max = e;
+  }
+  return max;
 }
+
+async function startPolling() {
+  if (pollAbort) { try { pollAbort.abort(); } catch {} }
+  
+  const since = getLastTimestamp();
+  const url = since
+    ? `/api/messages?since=${since}&wait=8`
+    : '/api/messages';
+  
+  pollAbort = new AbortController();
+  
+  try {
+    const res = await fetch(url, { signal: pollAbort.signal });
+    if (!res.ok) { scheduleRetry(); return; }
+    const data = await res.json();
+    const msgs = data.messages || [];
+    
+    if (msgs.length === 0 && messagesMap.size === 0) {
+      const box = document.getElementById('messages');
+      if (!box.querySelector('.empty')) {
+        box.innerHTML = '<div class="empty"><img class="emoji" src="https://emojicdn.elk.sh/👋?style=apple" alt="wave" loading="lazy">Admin ke message pathao</div>';
+      }
+    } else {
+      msgs.forEach(processMessage);
+    }
+    
+    isBulkLoad = false;
+    pollAbort = null;
+    // Immediately continue — no gap between polls
+    if (!document.hidden) startPolling();
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    scheduleRetry();
+  }
+}
+
+function scheduleRetry() {
+  pollAbort = null;
+  setTimeout(() => { if (!document.hidden) startPolling(); }, 800);
+}
+
 function stopPolling() {
-  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  if (pollAbort) { try { pollAbort.abort(); } catch {} pollAbort = null; }
 }
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopPolling();
   else if (state.user) startPolling();
 });
 
-/* ============================================================
-   🏁 NAME FLOW
-   ============================================================ */
+/* ===== NAME FLOW ===== */
 window.addEventListener('DOMContentLoaded', async () => {
   const res = await fetch('/api/me');
-  if (res.ok) {
-    state.user = await res.json();
-    startChat();
-  }
+  if (res.ok) { state.user = await res.json(); startChat(); }
 });
 
 document.getElementById('nameForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const name = document.getElementById('nameInput').value.trim();
+  const nameInput = document.getElementById('nameInput');
+  const nameError = document.getElementById('nameError');
+  const name = nameInput.value.trim();
   if (!name) return;
+
+  nameInput.classList.remove('error');
+  nameError.classList.remove('show');
+
   const res = await fetch('/api/register', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name, device: collectDevice() })
   });
   const data = await res.json();
+
   if (res.ok) {
     state.user = { id: data.user_id, name: data.name };
     startChat();
   } else {
-    alert(data.error || 'Error');
+    // Show inline error (name taken)
+    nameInput.classList.add('error');
+    nameError.textContent = '🔒 ' + (data.error || 'Name already taken! Onno name try koro.');
+    nameError.classList.add('show');
+    nameInput.focus();
   }
 });
 
@@ -467,6 +495,7 @@ function startChat() {
   document.getElementById('nameScreen').classList.add('hidden');
   document.getElementById('chatScreen').classList.remove('hidden');
   document.getElementById('userName').textContent = '👤 ' + state.user.name;
+  isBulkLoad = true;
   startPolling();
   if (!countdownTimer) countdownTimer = setInterval(updateCountdowns, 1000);
 }
@@ -476,32 +505,7 @@ document.getElementById('modeToggle').addEventListener('click', e => {
   e.currentTarget.classList.toggle('active', state.oneTime);
 });
 
-/* ============================================================
-   💬 POLL MESSAGES
-   ============================================================ */
-async function poll() {
-  const res = await fetch('/api/messages');
-  if (!res.ok) return;
-  const msgs = await res.json();
-  const box = document.getElementById('messages');
-
-  if (msgs.length === 0 && box.children.length === 0) {
-    if (!box.querySelector('.empty')) {
-      box.innerHTML = '<div class="empty"><img class="emoji" src="https://emojicdn.elk.sh/👋?style=apple" alt="wave" loading="lazy">Admin ke message pathao</div>';
-    }
-    return;
-  }
-
-  let appended = false;
-  msgs.forEach(m => {
-    messagesMap.set(m.id, m);
-    if (processMessage(m)) appended = true;
-  });
-
-  if (appended) box.scrollTop = box.scrollHeight;
-  isBulkLoad = false;
-}
-
+/* ===== PROCESS MESSAGE (with temp matching) ===== */
 function processMessage(m) {
   const prev = rendered.get(m.id);
   if (prev) {
@@ -511,7 +515,34 @@ function processMessage(m) {
     }
     return false;
   }
+  
+  // Check if there's a temp message with same content (from optimistic UI)
+  let tempId = null;
+  for (const [id, msg] of messagesMap) {
+    if (id.startsWith('tmp-') && msg.text === m.text && msg.sender === m.sender &&
+        Math.abs((msg.created_at || 0) - m.created_at) < 5) {
+      tempId = id;
+      break;
+    }
+  }
+  
+  if (tempId) {
+    const tempEl = document.querySelector(`.msg[data-id="${tempId}"]`);
+    if (tempEl) {
+      messagesMap.delete(tempId);
+      rendered.delete(tempId);
+      messagesMap.set(m.id, m);
+      rendered.set(m.id, { text: m.text, edited: m.edited });
+      
+      tempEl.dataset.id = m.id;
+      tempEl.classList.remove('sending', 'failed');
+      buildMessageContent(tempEl, m);
+      return true;
+    }
+  }
+  
   rendered.set(m.id, { text: m.text, edited: m.edited });
+  messagesMap.set(m.id, m);
   renderMessage(m);
   return true;
 }
@@ -520,17 +551,30 @@ function renderMessage(m) {
   const box = document.getElementById('messages');
   box.querySelectorAll('.empty').forEach(e => e.remove());
 
+  // Detect same-sender grouping
+  const lastEl = box.lastElementChild;
+  let sameSender = false;
+  if (lastEl && lastEl.classList && lastEl.classList.contains('msg')) {
+    const lastId = lastEl.dataset.id;
+    const lastMsg = messagesMap.get(lastId);
+    if (lastMsg && lastMsg.sender === m.sender &&
+        Math.abs(m.created_at - lastMsg.created_at) < 60) {
+      sameSender = true;
+    }
+  }
+
   const el = document.createElement('div');
-  el.className = 'msg ' + (m.sender === 'user' ? 'out' : 'in') + (isBulkLoad ? '' : ' animate');
+  el.className = 'msg ' + (m.sender === 'user' ? 'out' : 'in') +
+                  (isBulkLoad ? '' : ' animate') +
+                  (sameSender ? ' same-sender' : '');
   el.dataset.id = m.id;
   buildMessageContent(el, m);
   box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
 }
 
 function buildMessageContent(el, m, customText) {
   el.innerHTML = '';
-
-  // Reply quote
   if (m.reply_to) {
     const q = document.createElement('div');
     q.className = 'msg-quote';
@@ -540,13 +584,11 @@ function buildMessageContent(el, m, customText) {
     el.appendChild(q);
   }
 
-  // Text
   const textEl = document.createElement('span');
   textEl.className = 'msg-text';
   textEl.textContent = customText !== undefined ? customText : m.text;
   el.appendChild(textEl);
 
-  // Meta (time + edited badge + countdown)
   const meta = document.createElement('span');
   meta.className = 'msg-time';
   meta.textContent = new Date(m.created_at * 1000)
@@ -572,9 +614,7 @@ function updateMessageText(m) {
   buildMessageContent(el, m);
 }
 
-/* ============================================================
-   👆 EVENT DELEGATION (fixed for edit)
-   ============================================================ */
+/* ===== EVENT DELEGATION ===== */
 const messagesBox = document.getElementById('messages');
 let touchTimer = null, touchStartPos = null;
 
@@ -586,7 +626,7 @@ messagesBox.addEventListener('touchstart', e => {
   const id = msgEl.dataset.id;
   touchTimer = setTimeout(() => {
     const m = messagesMap.get(id);
-    if (m) {
+    if (m && !id.startsWith('tmp-')) {
       msgEl.classList.remove('pressing');
       showActionMenu(touchStartPos.x, touchStartPos.y, m);
       if (navigator.vibrate) navigator.vibrate(15);
@@ -619,19 +659,17 @@ messagesBox.addEventListener('contextmenu', e => {
   const msgEl = e.target.closest('.msg');
   if (!msgEl || msgEl.classList.contains('editing')) return;
   e.preventDefault();
-  const m = messagesMap.get(msgEl.dataset.id);
+  const id = msgEl.dataset.id;
+  if (id.startsWith('tmp-')) return;
+  const m = messagesMap.get(id);
   if (m) showActionMenu(e.clientX, e.clientY, m);
 });
 
-/* ============================================================
-   ACTION MENU
-   ============================================================ */
 function showActionMenu(x, y, m) {
   document.querySelectorAll('.action-menu').forEach(el => el.remove());
-
   const isOwn = m.sender === 'user';
   const age = Date.now() / 1000 - m.created_at;
-  const canEdit = isOwn && age < 60 * 60; // 60 min window
+  const canEdit = isOwn && age < 60 * 60;
 
   const menu = document.createElement('div');
   menu.className = 'action-menu';
@@ -660,9 +698,7 @@ function showActionMenu(x, y, m) {
   }, 20);
 }
 
-/* ============================================================
-   ↩ REPLY
-   ============================================================ */
+/* ===== REPLY ===== */
 const replyBar = document.getElementById('replyBar');
 const replyBarAuthor = document.getElementById('replyBarAuthor');
 const replyBarText = document.getElementById('replyBarText');
@@ -674,15 +710,10 @@ function startReply(m) {
   replyBar.classList.remove('hidden');
   document.getElementById('msgInput').focus();
 }
-function clearReply() {
-  state.replyTo = null;
-  replyBar.classList.add('hidden');
-}
+function clearReply() { state.replyTo = null; replyBar.classList.add('hidden'); }
 document.getElementById('replyBarClose').addEventListener('click', clearReply);
 
-/* ============================================================
-   ✏️ EDIT (in-place — FIXED)
-   ============================================================ */
+/* ===== EDIT ===== */
 function startEdit(m) {
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
   if (!el || el.classList.contains('editing')) return;
@@ -714,8 +745,7 @@ function cancelEdit(m) {
 async function saveEdit(m, newText) {
   if (!newText) return;
   const res = await fetch(`/api/messages/${m.id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text: newText })
   });
   if (!res.ok) {
@@ -723,7 +753,6 @@ async function saveEdit(m, newText) {
     toast(data.error || 'Edit failed', 'error');
     return;
   }
-
   const el = document.querySelector(`.msg[data-id="${m.id}"]`);
   if (!el) return;
   el.classList.remove('editing');
@@ -739,9 +768,7 @@ async function saveEdit(m, newText) {
   toast('Message edited ✎', 'success');
 }
 
-/* ============================================================
-   🗑️ DELETE OWN MESSAGE
-   ============================================================ */
+/* ===== DELETE ===== */
 async function deleteMessage(m) {
   const ok = await confirmDialog('Delete message?', 'Ei message ta permanently delete hobe.');
   if (!ok) return;
@@ -756,9 +783,7 @@ async function deleteMessage(m) {
   toast('Message deleted 🗑️', 'success');
 }
 
-/* ============================================================
-   ⏱ COUNTDOWN
-   ============================================================ */
+/* ===== COUNTDOWN ===== */
 function updateCountdowns() {
   document.querySelectorAll('.msg-countdown').forEach(cd => {
     const remaining = Math.ceil((parseInt(cd.dataset.expires) - Date.now()) / 1000);
@@ -768,7 +793,7 @@ function updateCountdowns() {
 }
 
 /* ============================================================
-   📤 SEND MESSAGE
+   🚀 SEND — OPTIMISTIC UI (instant!)
    ============================================================ */
 async function sendMessage() {
   const input = document.getElementById('msgInput');
@@ -776,18 +801,74 @@ async function sendMessage() {
   if (!text) return;
   input.value = '';
 
+  const tempId = 'tmp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+  const now = Date.now() / 1000;
+  const tempMsg = {
+    id: tempId,
+    sender: 'user',
+    text,
+    created_at: now,
+    expires_at: state.oneTime ? (now + 10) : null,
+    reply_to: state.replyTo ? {
+      id: state.replyTo.id,
+      text: state.replyTo.text.substring(0, 120),
+      sender: state.replyTo.sender
+    } : null,
+    edited: false
+  };
+  
+  // ✨ Render INSTANTLY
+  messagesMap.set(tempId, tempMsg);
+  const box = document.getElementById('messages');
+  box.querySelectorAll('.empty').forEach(e => e.remove());
+  
+  // Check grouping
+  const lastEl = box.lastElementChild;
+  let sameSender = false;
+  if (lastEl && lastEl.classList && lastEl.classList.contains('msg')) {
+    const lastMsg = messagesMap.get(lastEl.dataset.id);
+    if (lastMsg && lastMsg.sender === 'user' &&
+        Math.abs(now - lastMsg.created_at) < 60) sameSender = true;
+  }
+  
+  const el = document.createElement('div');
+  el.className = 'msg out animate sending' + (sameSender ? ' same-sender' : '');
+  el.dataset.id = tempId;
+  buildMessageContent(el, tempMsg, text);
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+  
   const body = { text, is_onetime: state.oneTime ? 1 : 0 };
   if (state.replyTo) body.reply_to = state.replyTo.id;
-
-  isBulkLoad = false;
   clearReply();
-
-  await fetch('/api/messages', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  poll();
+  
+  try {
+    const res = await fetch('/api/messages', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error('send failed');
+    const data = await res.json();
+    
+    // Confirm — replace temp with real
+    if (data.message && !rendered.has(data.message.id)) {
+      const tempEl = document.querySelector(`.msg[data-id="${tempId}"]`);
+      if (tempEl) {
+        messagesMap.delete(tempId);
+        rendered.delete(tempId);
+        messagesMap.set(data.message.id, data.message);
+        rendered.set(data.message.id, { text: data.message.text, edited: false });
+        
+        tempEl.dataset.id = data.message.id;
+        tempEl.classList.remove('sending');
+        buildMessageContent(tempEl, data.message);
+      }
+    }
+  } catch (e) {
+    const tempEl = document.querySelector(`.msg[data-id="${tempId}"]`);
+    if (tempEl) tempEl.classList.add('failed');
+    toast('Send failed', 'error');
+  }
 }
 
 document.getElementById('sendBtn').addEventListener('click', sendMessage);
